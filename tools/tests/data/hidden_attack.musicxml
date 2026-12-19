@@ -1,0 +1,13 @@
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>4</divisions><key><fifths>-3</fifths></key><time><beats>2</beats><beat-type>4</beat-type></time><staves>2</staves></attributes>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><staff>1</staff><notations><technical><fingering>1</fingering></technical></notations></note>
+      <note><pitch><step>D</step><octave>4</octave></pitch><duration>4</duration><staff>1</staff><notations><technical><fingering>2</fingering></technical></notations></note>
+      <backup><duration>8</duration></backup>
+      <note><pitch><step>C</step><octave>4</octave></pitch><duration>4</duration><staff>2</staff><notations><technical><fingering>5</fingering></technical></notations></note>
+      <note><rest/><duration>4</duration><staff>2</staff></note>
+    </measure>
+  </part>
+</score-partwise>
