@@ -10556,6 +10556,17 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>38430</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="2">
       <print new-system="yes" />
@@ -10690,6 +10701,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1050</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>39270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="3">
       <print new-system="yes" />
@@ -10737,6 +10767,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="4">
       <note>
@@ -10880,6 +10929,25 @@
         <duration>5040</duration>
         <type>eighth</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1050</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>39270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="5">
       <print new-system="yes" />
@@ -10947,6 +11015,25 @@
         <duration>20160</duration>
         <type>half</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="6">
       <note>
@@ -11012,6 +11099,25 @@
         <duration>20160</duration>
         <type>half</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="7">
       <note>
@@ -11103,6 +11209,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="8">
       <note>
@@ -11195,6 +11336,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="9">
       <print new-page="yes" />
@@ -11322,6 +11482,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>8190</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>28350</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="10">
       <note>
@@ -11447,6 +11642,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="11">
       <note>
@@ -11576,6 +11790,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="12">
       <print new-system="yes" />
@@ -11755,6 +12004,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="13">
       <note>
@@ -11947,6 +12215,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="14">
       <note>
@@ -12141,6 +12428,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="15">
       <print new-system="yes" />
@@ -12268,6 +12574,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="16">
       <note>
@@ -12518,6 +12843,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="17">
       <print new-system="yes" />
@@ -12850,6 +13194,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="18">
       <print new-system="yes" />
@@ -13225,6 +13604,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="19">
       <print new-page="yes" />
@@ -13552,6 +13950,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="20">
       <note>
@@ -13832,6 +14265,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="21">
       <print new-system="yes" />
@@ -13948,6 +14400,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="22">
       <note>
@@ -14063,6 +14550,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="23">
       <print new-system="yes" />
@@ -14181,6 +14703,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="24">
       <note>
@@ -14297,6 +14854,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="25">
       <print new-system="yes" />
@@ -14412,6 +14988,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="26">
       <note>
@@ -14528,6 +15123,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="27">
       <print new-system="yes" />
@@ -14645,6 +15259,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="28">
       <attributes>
@@ -14766,6 +15399,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>30240</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>28350</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="29">
       <print new-page="yes" />
@@ -14779,6 +15431,25 @@
         <rest measure="yes" />
         <duration>10080</duration>
       </note>
+      <backup>
+        <duration>10080</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>8190</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="30">
       <attributes>
@@ -14881,6 +15552,25 @@
         <duration>10080</duration>
         <type>quarter</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="31">
       <note attack="-3.58113538823090493679046630859375E-11" release="-142.05882352942580837407149374485015869140625">
@@ -14980,6 +15670,25 @@
         <voice>2</voice>
         <type>quarter</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="32">
       <note attack="376.764705882368389211478643119335174560546875" release="235.588235294026162591762840747833251953125">
@@ -15081,6 +15790,25 @@
         <voice>2</voice>
         <type>eighth</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="33">
       <print new-system="yes" />
@@ -15185,6 +15913,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="34">
       <note attack="7.1622707764618098735809326171875E-11" release="-94.4117647059346154492232017219066619873046875">
@@ -15279,6 +16026,41 @@
         <duration>5040</duration>
         <type>eighth</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="35">
       <note attack="-0.8823529411193931082380004227161407470703125" release="-142.0588235294616197279538027942180633544921875">
@@ -15378,6 +16160,41 @@
         <voice>2</voice>
         <type>quarter</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>28665</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>7875</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="36">
       <print new-system="yes" />
@@ -15480,6 +16297,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="37">
       <attributes>
@@ -15513,6 +16349,25 @@
         <duration>2520</duration>
         <type>16th</type>
       </note>
+      <backup>
+        <duration>20160</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="38">
       <print new-system="yes" />
@@ -15646,6 +16501,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>8190</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>28350</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="39">
       <note>
@@ -15771,6 +16661,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="40">
       <note>
@@ -15900,6 +16809,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="41">
       <print new-system="yes" />
@@ -16079,6 +17023,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="42">
       <note>
@@ -16271,6 +17234,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="43">
       <note>
@@ -16465,6 +17447,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="44">
       <print new-system="yes" />
@@ -16592,6 +17593,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="45">
       <note>
@@ -16842,6 +17862,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="46">
       <print new-page="yes" />
@@ -17174,6 +18213,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="47">
       <print new-system="yes" />
@@ -17549,6 +18623,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="48">
       <print new-page="yes" />
@@ -17876,6 +18969,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="49">
       <note>
@@ -18156,6 +19284,25 @@
         <duration>1260</duration>
         <type>32nd</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="50">
       <print new-system="yes" />
@@ -18272,6 +19419,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="51">
       <note>
@@ -18387,6 +19569,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="52">
       <print new-system="yes" />
@@ -18505,6 +19722,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="53">
       <note>
@@ -18621,6 +19873,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="54">
       <print new-system="yes" />
@@ -18736,6 +20007,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="55">
       <note>
@@ -18852,6 +20142,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="56">
       <print new-system="yes" />
@@ -18969,6 +20278,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="57">
       <note>
@@ -19087,6 +20415,25 @@
         <duration>10080</duration>
         <type>quarter</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="58">
       <print new-page="yes" />
@@ -19202,6 +20549,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="59">
       <note>
@@ -19318,6 +20684,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="60">
       <print new-system="yes" />
@@ -19435,6 +20820,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="61">
       <note>
@@ -19553,6 +20957,25 @@
         <duration>10080</duration>
         <type>quarter</type>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="62">
       <note>
@@ -19642,6 +21065,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="63">
       <print new-system="yes" />
@@ -19771,6 +21213,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="64">
       <note>
@@ -19927,6 +21388,41 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>18270</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="65">
       <note>
@@ -20054,6 +21550,25 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38430</duration>
+      </forward>
     </measure>
     <measure implicit="no" number="66">
       <note>
@@ -20085,6 +21600,33 @@
           </technical>
         </notations>
       </note>
+      <backup>
+        <duration>40320</duration>
+      </backup>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>1890</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="start" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>38325</duration>
+      </forward>
+      <direction placement="below">
+        <direction-type>
+          <pedal type="stop" line="yes" />
+        </direction-type>
+      </direction>
+      <forward>
+        <duration>105</duration>
+      </forward>
       <barline location="right">
         <bar-style>light-heavy</bar-style>
       </barline>

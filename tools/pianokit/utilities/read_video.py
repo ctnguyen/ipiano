@@ -724,9 +724,11 @@ def read_own_frames(frames):
 
 def read_video(path):
     from .media import video_info
-    if video_info(path) != (W, H, FPS):
+    width, height, fps = video_info(path)
+    if width != W or height < H or fps != FPS:
         raise ValueError("Video dimensions or frame rate differ from the generator style")
-    return read_own_frames(iter_frames(path))
+    # The sheet panel, if any, is above the falling notes.
+    return read_own_frames((index, frame[height - H:]) for index, frame in iter_frames(path))
 
 
 def generic_frames(frames, *, row, low, high, references, fps, colors, tolerance=45):

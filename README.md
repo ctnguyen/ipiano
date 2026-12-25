@@ -13,7 +13,7 @@ This repository keeps that work reusable:
 - `songs/` holds one folder per finished song: a MusicXML file, the only input needed to
   regenerate the sheet and the video (notes, fingering, layout, the performance timing the video
   needs and a few metadata fields), and a README with the song's own notes (see
-  [Songs](#songs)).
+  [Documentation](#documentation)).
 - `tools/` is a self-contained Python project:
   - `tools/pyproject.toml` declares the package, its dependencies and the `pk` command;
   - `tools/pianokit/` is the package, with two halves: the **generator** turns a song file into
@@ -27,40 +27,21 @@ This repository keeps that work reusable:
 Everything else (generated files, downloads, analysis results) goes to `output/`, which is not
 committed.
 
-## Songs
+## Documentation
 
-Each finished song is a folder in `songs/`, named after the song in lower case with
-underscores (`songs/<name>/`). It holds at least two files, both committed:
+Read in this order; each document covers one level and links to the next:
 
-- **`<name>.musicxml`**, the song itself and the only input of the generator. It carries:
-  - the notes, rhythm, voices, two staves (first staff right hand, second staff left hand) and
-    a finger number on every note;
-  - pedal marks, if the song uses the damper pedal;
-  - the layout: system and page breaks, so that the regenerated sheet keeps the same lines;
-  - optional `attack`/`release` attributes (in divisions) on notes whose performance timing in
-    the video and audio differs from the notation;
-  - metadata in `<identification><miscellaneous>`: `output-stem` (the name of the generated
-    files), the source links (`source-video` and similar), and any field the generator needs
-    for this song.
-- **`README.md`**, the song's own notes. Recommended content:
-  - **the arrangement:** title, which version or arrangement, key, time signature, tempo,
-    structure (sections, inserted or transposed passages), number of measures and notes;
-  - **sources:** links to the videos, sheets and recordings used, with SHA-256 hashes of the
-    reference files kept locally;
-  - **settled decisions:** hand splits, fingering choices and anything else decided on purpose,
-    with the reason, so that nobody reopens them later;
-  - **metadata and timing:** what the metadata fields and timing attributes in the file mean
-    for this song;
-  - **regenerate:** the exact `pk generate` command and the files it writes;
-  - **where the file comes from:** which tools built it, and every manual correction;
-  - **verification numbers:** how the regenerated sheet, video and audio compare with the
-    references;
-  - **tests:** which tests cover the song, its full-song test if it has one (command, duration,
-    song-specific corrections), and any tool version an exact reproduction depends on;
-  - **tooling gaps this song revealed** (see [Growing the tooling](#growing-the-tooling)).
+1. **This README:** the project, its installation, the `pk` commands, how to read the video, tests.
+2. **[`songs/README.md`](songs/README.md):** everything common to all songs: what a `.musicxml`
+   file must contain, the methods recommended for notes, hands, fingering and pedal, how to
+   reverse-engineer a new song, how to edit one, and what its README records. Read it before
+   creating or changing any song.
+3. **`songs/<name>/README.md`:** what is particular to one song: its arrangement, sources, settled
+   decisions, exceptions to the common methods, and verification numbers. **Always read the
+   song's own README before touching that song.** Each folder in [`songs/`](songs/) is one song.
 
-Generated sheets and videos are never stored in the song folder (see
-[Media files](#media-files)).
+Write each fact at one level only: general to songs in `songs/README.md`, particular to one song in
+its own README, about the tools here.
 
 ## Setup
 
@@ -75,6 +56,8 @@ python3 -m pip install --user "music21>=9.9,<10" numpy pillow soundfile
 python3 -m pip install --user librosa pymupdf scipy
 python3 -m pip install --user piano-transcription-inference torch
 python3 -m pip install --user yt-dlp bgutil-ytdlp-pot-provider
+# player of the recorded pianos (see Voices); --no-deps skips an unused dependency
+python3 -m pip install --user --no-deps tinysoundfont
 ```
 
 System packages:
@@ -124,6 +107,51 @@ pk -h
 pk COMMAND -h
 ```
 
+### Voices
+
+The soundtrack can be played by several pianos, chosen with `pk generate --voice NAME`:
+
+| `--voice` | Sound | Loudness of the notes | To install |
+|---|---|---|---|
+| `ydp` (default) | recorded Yamaha Disklavier Pro grand piano | melody louder than the accompaniment | 36 MB download, 113 MB on disk |
+| `salamander` | recorded Yamaha C5 concert grand piano | all equal | 296 MB download, 1.2 GB on disk, about 4 GB of memory while generating |
+| `synth` | computed tone | all equal | nothing |
+
+A recorded voice needs the `tinysoundfont` package (above) and its sound file. Install only the ones
+you want; without `ydp`, pass `--voice synth`.
+
+```sh
+VOICES=~/.local/share/pianokit/voices
+SITE=https://freepats.zenvoid.org/Piano
+mkdir -p "$VOICES/ydp" "$VOICES/salamander"
+
+# ydp
+curl -fL "$SITE/YDP-GrandPiano/YDP-GrandPiano-SF2-20160804.tar.bz2" -o /tmp/ydp.tar.bz2
+echo "d243dc3e182a60df2a16e92828c1821cf3eb5748b45e2e2bdcfa9cf7af056026  /tmp/ydp.tar.bz2" | sha256sum -c
+tar xf /tmp/ydp.tar.bz2 -C "$VOICES/ydp"
+
+# salamander
+curl -fL "$SITE/SalamanderGrandPiano/SalamanderGrandPiano-SF2-V3+20200602.tar.xz" -o /tmp/salamander.tar.xz
+echo "15edb061d7ba60d58332f72dba8f8ce40988048cc703f935e6320f37d650e213  /tmp/salamander.tar.xz" | sha256sum -c
+tar xf /tmp/salamander.tar.xz -C "$VOICES/salamander"
+```
+
+`pk` takes the `.sf2` file it finds in `~/.local/share/pianokit/voices/<name>/`. To keep it elsewhere,
+set `PIANOKIT_VOICE_YDP` or `PIANOKIT_VOICE_SALAMANDER` to the file.
+
+Both pianos are published by the FreePats project under
+[Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Credit the authors
+when sharing a video made with them: Zenph Studios (`ydp`), Alexander Holm (`salamander`).
+
+How a recorded voice plays a song (`tools/pianokit/generator/voices.py`):
+
+- A key released while the pedal is down keeps sounding until the pedal comes up, or until the same
+  key is struck again.
+- "Melody louder" means: the top note of each right-hand chord is the strongest, other right-hand
+  notes are softer, and the left hand is softer still, with its low bass notes a little stronger. The
+  song file holds no loudness, so this is a rule, not the performer's own dynamics.
+- To add a voice, add its line to `VOICES` in that file and its row to this table.
+
 ## Media files
 
 Video, audio, PDF, image and similar files are **never committed automatically**: `.gitignore`
@@ -138,7 +166,8 @@ pk generate songs/<name>/<name>.musicxml
 ```
 
 This writes `output/<name>/<output-stem>_YYYYMMDD.pdf` and `.mp4`, dated today (each song's
-README gives its exact command).
+README gives its exact command). What the song file must contain is in
+[`songs/README.md`](songs/README.md#what-the-musicxml-file-must-contain).
 
 - `--date YYYYMMDD` sets the date, `--out DIR` the folder, `--pdf` or `--video` only one of the
   two.
@@ -147,55 +176,37 @@ README gives its exact command).
   version is the one with the largest date.
 - `pk events SONG` prints the note list as JSON; `pk preview SONG --frame N …` writes single
   video frames as PNG.
+- `--plain` (for `generate` and `preview`) leaves out the sheet, counter and pedal panel above the
+  falling notes. The panel needs MuseScore, also with `--video`; a plain video does not.
 - The PDF is MuseScore's rendering of the unchanged song file. MuseScore engraves pedal marks
   itself.
-- The audio is a simple additive piano synth over every note. A song with pedal marks gets
-  sustain: a key released while the pedal is down rings until the pedal comes up.
+- `--voice ydp|salamander|synth` chooses the piano of the soundtrack; see [Voices](#voices). In
+  every voice, a key released while the pedal is down rings until the pedal comes up.
 
-## Editing a song
+## Tools for making a song
 
-Open the song file in MuseScore 3 to fix notes or fingering. **Saving from MuseScore drops the
-`attack`/`release` timing attributes and the metadata fields.** Save to a new file, then restore
-them before replacing the song file:
+The process and the methods are in
+[`songs/README.md`](songs/README.md#reverse-engineering-a-new-song). The commands:
 
-```sh
-pk merge EDITED.musicxml --timing-from songs/<name>/<name>.musicxml -o output/edited.musicxml
-```
-
-- The edited notes, rhythm, staves and fingering are kept as edited.
-- Metadata is copied from the old file, and timing is copied for every note that has the same
-  hand, pitch, notated onset and duration, unique in both files.
-- Every timing key that could not be copied (a changed, added or removed note) is listed in
-  `output/edited.report.json`. Reconcile those by hand in an XML editor, then copy the result
-  over `songs/<name>/<name>.musicxml` and run the tests.
-
-## Workflow for a new song
-
-1. **Collect material:** `pk download URL [--audio-only]` (to `output/downloads/`),
-   `pk extract-audio VIDEO`.
-2. **Get the notes** from what is available:
-   - a PDF sheet: `pk omr PDF`;
-   - a falling-notes video: `pk read-video VIDEO`. Our own style is read exactly; another style
-     needs `--generic CALIBRATION.json` (keyboard row, MIDI range, two reference key centres,
-     fps, colours) and gives no hand when the video uses one colour, and never a finger;
-   - audio or a performer video: `pk transcribe AUDIO`, then
-     `pk score-from-notes EVENTS.json --tempo BPM` (or `--audio AUDIO` to track the beat).
-3. **Reconcile and finish:** `pk merge SCORE.musicxml EVENTS.json` (or
-   `pk reverse --pdf PDF --video VIDEO -o OUT.musicxml`) aligns notation and video: the video
-   decides pitch, hand, finger and timing, the PDF decides rhythm, voices, spelling and layout.
-   Unresolved items fail the merge; `--allow-unresolved` writes a draft with a report. Then
-   `pk finger SCORE` (fills missing fingers; `--replace` refingers all),
-   `pk compare A B` to compare two versions, correct in MuseScore, and restore timing with
-   `merge --timing-from`.
-4. **Save** as `songs/<name>/<name>.musicxml` (with an `output-stem` metadata field), write
-   `songs/<name>/README.md` (see [Songs](#songs)), run `pk generate`, and check the result against the source audio:
-   `pk verify-audio SOURCE output/<name>/<stem>_<date>.mp4` (`--cut START-END` removes a passage
-   from the test audio, `--section START-END` compares one window of both).
-5. **Answer the closing question: What tooling gap did this song reveal?** Record the answer in
-   the song's README.
+| Command | Use |
+|---|---|
+| `pk download`, `pk extract-audio` | get a video or its soundtrack |
+| `pk omr` | read a PDF sheet |
+| `pk read-video` | read a falling-notes video |
+| `pk transcribe`, `pk score-from-notes` | turn audio into notes, then into a draft score |
+| `pk merge`, `pk reverse` | reconcile sheet and video; restore timing after an edit |
+| `pk finger` | add fingering |
+| `pk pedal` | replace the pedal marks by legato pedaling on the harmonies |
+| `pk compare`, `pk compare-video`, `pk verify-audio` | compare versions, or a result with its source |
 
 Utilities write to `output/analysis/<input stem>/` by default, never beside their input or in
 `songs/`, and never overwrite a file.
+
+- `pk read-video` reads our own style exactly. Another style needs `--generic CALIBRATION.json`
+  (keyboard row, MIDI range, two reference key centres, fps, colours) and gives no hand when the
+  video uses one colour, and never a finger.
+- `pk merge` fails on unresolved items; `--allow-unresolved` writes a draft with a report.
+- `pk pedal SONG --chords -o OUT` also prints the harmonies it found, to check them.
 
 ## Growing the tooling
 
@@ -215,19 +226,68 @@ Known gaps so far (details in the song READMEs):
   rather than proposing corrections.
 - **Generic video reading:** only calibrated, flat, single-row scans; no reliable reading of
   arbitrary third-party videos.
-- **Pedal** is never read from a video; it reaches a song only through the notation.
+- **Pedal** is never read from a video. `pk pedal` places it by rule and marks only down or up: no
+  half-pedal.
+- **Fingering:** `pk finger` does not favour the same fingers when a passage repeats.
 
 ## Reading the video
 
-- **Green = right hand, blue = left hand**; notes on black keys use a darker shade. The legend
-  "RH LH" is at the top left.
+- **Green = right hand, blue = left hand**; notes on black keys use a darker shade.
 - The number on a falling note is the finger: 1 thumb, 2 index, 3 middle, 4 ring, 5 little.
   Notes shorter than about 0.13 s have no room for it; read those fingers in the PDF.
 - A pressed key lights in its hand's colour and shows the finger.
-- Top left: **"Nhip m/N"** is the current measure out of N, matching the measure numbers of the PDF.
-  **"Ped"** appears next to it while the damper pedal is down (only in songs with pedal marks).
+- **Top bar:** Bar, Step, Note and the pedal; see [The top bar](#the-top-bar).
+- **Sheet, under the bar:** the line being played, taken from the same engraving as the
+  PDF. The highlighted column is what the hands play now.
+- With `--plain`, the top left shows "Nhip m/N" (measure m of N), the "RH LH" legend, and "Ped"
+  while the pedal is down.
 - The music starts after a 3.5 s lead-in, so that the first note falls from the top. A note
   takes about 2.24 s to fall to the red hit line above the keyboard.
+
+### The top bar
+
+The bar across the top of the video tells exactly where the music is, so that one number is enough
+to point at a place. An example for a song of 40 measures in 4/4 whose smallest rhythm is a 32nd
+note:
+
+```
+Bar 5/40 · 17/32    Step 145/1280    Note 96/700    [PEDAL: DOWN]  |=====  |========
+```
+
+| Field | Meaning | How it is calculated |
+|---|---|---|
+| **Bar** `5/40` | measure 5 of 40, numbered as in the PDF | the last measure that starts at or before the current step |
+| `· 17/32` | step 17 of the 32 in this measure | steps since the start of the measure, plus 1; a measure of another length has another total |
+| **Step** `145/1280` | step 145 of the whole song | steps since the start of the song, plus 1: here 4 × 32 + 17 |
+| **Note** `96/700` | 96 of 700 notes struck so far | notes whose start time has passed, both hands; each note of a chord counts, a tied note counts once |
+
+**What a step is.** The step is one fixed length for the whole song: the largest one that fits a
+whole number of times between all note starts and barlines. So every note starts exactly on a step.
+It is computed from the MusicXML rhythm: the starts are written as fractions of a quarter note, and
+the step is 1 divided by the least common multiple of their denominators. With sixteenths as the
+finest rhythm it is 1/4 of a quarter; with 32nds, 1/8; with eighth-note triplets and sixteenths
+together, 1/12. Editing the rhythm can therefore change the step, and with it all Step numbers.
+
+**How time becomes a step.** The counter follows the performance, not a metronome:
+
+1. Each notated position where notes start is paired with the time its first note is really struck
+   (including the `attack` attributes).
+2. Between two such points the position moves evenly; before the first and after the last it moves
+   at the written tempo.
+3. The position is rounded down to a step. So the counter reaches a note's step at the moment the
+   note is struck, also where the player slows down, and it never goes back.
+
+During the lead-in, Bar and Step show "–" and Note shows 0. After the last step they stay on it.
+
+**Pedal.** The badge is orange with "PEDAL: DOWN" between a pedal start and its stop in the song
+file, and grey with "PEDAL: UP" otherwise. The lane beside it shows the next 3 seconds, moving left
+towards the red line: the pedal goes down when an orange block, which begins with a white tick,
+reaches the line, and comes up when the block ends. A song without pedal marks shows neither.
+
+**In the code** (`tools/pianokit/generator/guide.py`): `Position` computes Bar and Step,
+`Guide.status` writes the three texts, `Guide.bar` draws the bar (52 pixels high, full width), and
+`Guide.frame` stacks the bar, the sheet and the falling notes. `tools/tests/test_guide.py` checks
+them.
 
 ## Tests
 
@@ -243,8 +303,9 @@ and no reference media:
 
 - the score model (onsets, ties, pedal intervals, timing attributes, and for each committed
   song its measure count, events and event hash), frame hashes of the video renderer (fixtures
-  and frames of the committed songs), the audio synth and pedal sustain, the video reader on
-  lossless fixtures, merge and timing restoration, audio verification, the fingering engine's golden values, score building,
+  and frames of the committed songs), the audio synth, the voices and pedal sustain, the video reader on
+  lossless fixtures, merge and timing restoration, audio verification, the fingering engine's golden values,
+  harmony analysis and pedaling (including that each song's marks are the ones `pk pedal` gives), score building,
   transcription with a mocked model, and the external command lines;
 - `test_roundtrip_fixture.py`, a **controlled round trip** on a hand-written 4-measure fixture
   (`tools/tests/data/roundtrip.musicxml`: two hands, a tied chord, a repeated pitch, the same pitch in

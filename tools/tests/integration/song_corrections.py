@@ -19,7 +19,7 @@ def local_notes(score):
     measures = [Counter() for _ in score.measure_offsets]
     parts = score.tree.getroot().findall("part")
     for index, part in enumerate(parts):
-        notes, offsets, _ = _walk_part(part, index, len(parts) == 1)
+        notes, offsets, *_ = _walk_part(part, index, len(parts) == 1)
         for q, duration, pitch, hand, _, element, _ in notes:
             measure = bisect_right(offsets, q) - 1
             ties = element.findall("tie") + element.findall("notations/tied")

@@ -10,6 +10,8 @@ dependencies = ["music21>=9.9,<10", "numpy", "pillow", "soundfile"]
 
 [project.optional-dependencies]
 analysis = ["librosa"]
+# Install with --no-deps: its playback dependency is not used and needs a compiler.
+voices = ["tinysoundfont"]
 transcribe = ["piano-transcription-inference", "torch"]
 download = ["yt-dlp", "bgutil-ytdlp-pot-provider"]
 check = ["pymupdf", "scipy"]

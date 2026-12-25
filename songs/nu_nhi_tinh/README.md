@@ -1,6 +1,7 @@
 # Nữ Nhi Tình
 
-`nu_nhi_tinh.musicxml`, title "Nữ Nhi Tình – Bản kết hợp" (the combined version).
+`nu_nhi_tinh.musicxml`, title "Nữ Nhi Tình – Bản kết hợp" (the combined version). Rules and methods common to all songs
+are in [`songs/README.md`](../README.md); this file only holds what is particular to this one.
 
 ## The arrangement
 
@@ -10,6 +11,7 @@
   measure, measure 29 is the 1/4 pickup of the inserted passage ("Đoạn chèn"), measures 30–36
   are the intro in 4/4, and measure 37 (2/4) holds its final chord and the pickup back into the
   main part. 66 measures in all, 1171 played notes (1090 main, 81 intro), 7 pages, 30 systems.
+- **Pedal:** 84 presses (see [Pedal marks](#pedal-marks)).
 
 ## Decisions (settled, not to be reopened)
 
@@ -45,6 +47,16 @@
   on intro notes, which follow the source performance; the other 31 of each are main-part notes
   after the join (131.7–154.7 s of video), whose times keep the original splice arithmetic
   exactly.
+
+## Pedal marks
+
+The reference sheet has no pedal marks. They were added on 2026-12-25 with `pk pedal`, following the
+[common method](../README.md#pedal) with no exception. No note, fingering or timing changed: the event
+hash below is the same as before.
+
+The harmonies found agree with the chord labels printed above the inserted passage (measures 30–37).
+As a comparison only, 65 of the 84 releases fall within 0.25 s of a release estimated from the
+source recordings.
 
 ## Regenerate
 
@@ -95,7 +107,9 @@ The reverse step was **not fully automatic** for this song:
 
 ## Verification numbers
 
-Regenerated outputs against the two reference files (2026-12-19):
+Regenerated outputs against the two reference files (2026-12-19, before the pedal marks and the
+panel above the falling notes were added). The reference video has neither, so compare it with a
+`--plain --voice synth` video of the song file without its pedal marks:
 
 | Check | Result |
 |---|---|
@@ -117,7 +131,7 @@ Canonical event list SHA-256 (sorted-key compact JSON of `pk events`):
 ## Tests for this song
 
 - **Default suite** (from `tools/`: `python3 -m unittest discover -s tests -t .`): checks this
-  song's 66 measures, its 1171 note events and the event hash above
+  song's 66 measures, its 1171 note events, its 84 pedal presses and the event hash above
   (`tools/tests/test_score.py`), and 8 golden video frames of the song
   (`tools/tests/test_video_frames.py`).
 - **Full-song test** (opt-in, about 8 minutes, needs the `check` extra):

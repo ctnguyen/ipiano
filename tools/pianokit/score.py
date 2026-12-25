@@ -39,6 +39,7 @@ class Score:
     measure_offsets: list[Fraction]
     pedal_marks: list[tuple[Fraction, str]]
     metadata: dict[str, str]
+    length: Fraction = Fraction(0)      # end of the last measure, in quarters
 
     @property
     def measure_starts(self) -> list[float]:
@@ -134,7 +135,7 @@ def _walk_part(part, part_index, single_part):
                 notes.append((chord_start, duration, _pitch(item), hand,
                               number, item, divisions))
         start = extent
-    return notes, measures, pedals
+    return notes, measures, pedals, start
 
 
 def _consolidate(notes, require_fingering):
@@ -186,17 +187,19 @@ def read_score(path, *, require_fingering=True) -> Score:
         raise ValueError("Expected one or two piano parts")
     notes, pedals = [], []
     measures = []
+    length = Fraction(0)
     for index, part in enumerate(parts):
-        part_notes, part_measures, part_pedals = _walk_part(part, index, len(parts) == 1)
+        part_notes, part_measures, part_pedals, part_end = _walk_part(part, index, len(parts) == 1)
         notes.extend(part_notes)
         pedals.extend(part_pedals)
         if index == 0:
             measures = part_measures
+        length = max(length, part_end)
     metadata = {item.get("name"): item.text or "" for item in
                 root.findall("identification/miscellaneous/miscellaneous-field")}
     return Score(tree, _consolidate(notes, require_fingering), _tempo(root), measures,
                  sorted(set(pedals), key=lambda mark: (mark[0], mark[1] != "stop", mark[1])),
-                 metadata)
+                 metadata, length)
 
 
 def run(args):

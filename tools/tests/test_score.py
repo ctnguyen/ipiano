@@ -86,3 +86,17 @@ class ScoreTests(unittest.TestCase):
         encoded = json.dumps(events, sort_keys=True, separators=(',', ':')).encode()
         self.assertEqual(hashlib.sha256(encoded).hexdigest(),
                          'd97fc2260a3292ca74197e44a47c6d5b3dfd2c22cd8e3c80e2d9c3354f1ac4f5')
+        self.assertEqual(len(song.pedal_intervals()), 84)
+
+    def test_aline(self):
+        import hashlib
+
+        song = read_score(Path(__file__).resolve().parents[2] / 'songs/aline/aline.musicxml')
+        self.assertEqual(song.measure_offsets, [3 * i for i in range(83)])
+        self.assertEqual(song.length, 249)
+        events = song.events()
+        self.assertEqual(len(events), 1049)
+        self.assertEqual(len(song.pedal_intervals()), 110)
+        encoded = json.dumps(events, sort_keys=True, separators=(',', ':')).encode()
+        self.assertEqual(hashlib.sha256(encoded).hexdigest(),
+                         '7ce636ea750a853f90c9fd197bf121c1cc47991c5998f9fff1b92d117ce1e51e')

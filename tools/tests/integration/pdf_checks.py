@@ -31,7 +31,7 @@ def expected_notes(score):
     notes = defaultdict(list)
     parts = score.tree.getroot().findall("part")
     for index, part in enumerate(parts):
-        items, offsets, _ = _walk_part(part, index, len(parts) == 1)
+        items, offsets, *_ = _walk_part(part, index, len(parts) == 1)
         for q, _, pitch, hand, _, element, _ in items:
             measure = bisect_right(offsets, q) - 1
             spelling = element.find("pitch")

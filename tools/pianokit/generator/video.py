@@ -122,7 +122,8 @@ def build_keyboard(pressed, style=DEFAULT_STYLE):
     return kb
 
 
-def render_frame(events, frame_index, measure_times=(), pedal_intervals=(), style=DEFAULT_STYLE):
+def render_frame(events, frame_index, measure_times=(), pedal_intervals=(), style=DEFAULT_STYLE,
+                 legend=True):
     """Return an RGB uint8 frame from canonical, time-sorted events."""
     now = frame_index / style.fps
     fall = style.fall_height
@@ -168,8 +169,9 @@ def render_frame(events, frame_index, measure_times=(), pedal_intervals=(), styl
         draw.text((16, 12), f"Nhip {measure}/{total}", font=style.counter_font, fill=(150, 150, 160))
     if any(start <= now < end for start, end in pedal_intervals):
         draw.text((180, 12), "Ped", font=style.counter_font, fill=(150, 150, 160))
-    draw.text((16, 48), "RH", font=style.counter_font, fill=style.rh)
-    draw.text((80, 48), "LH", font=style.counter_font, fill=style.lh)
+    if legend:
+        draw.text((16, 48), "RH", font=style.counter_font, fill=style.rh)
+        draw.text((80, 48), "LH", font=style.counter_font, fill=style.lh)
     return np.asarray(img)
 
 
@@ -211,8 +213,13 @@ def frame_count(events, style=DEFAULT_STYLE):
     return int((end + style.tail) * style.fps)
 
 
-def render_video(events, measure_times, pedal_intervals, audio_path, out_path, style=DEFAULT_STYLE):
-    """Stream frames to the pinned encoder, then remux for fast playback."""
+def render_video(events, measure_times, pedal_intervals, audio_path, out_path, style=DEFAULT_STYLE,
+                 guide=None):
+    """Stream frames to the pinned encoder, then remux for fast playback.
+
+    With a guide, its panel (counter, pedal, sheet) is drawn above every falling-note frame.
+    """
+    width, height = guide.size if guide else (style.width, style.height)
     ffmpeg = find_program("ffmpeg")
     out_path = Path(out_path)
     frames = frame_count(events, style)
@@ -221,7 +228,7 @@ def render_video(events, measure_times, pedal_intervals, audio_path, out_path, s
     with tempfile.TemporaryDirectory(dir=out_path.parent) as directory:
         encoded = Path(directory) / "encoded.mp4"
         cmd = [ffmpeg, "-v", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
-               "-s", f"{style.width}x{style.height}", "-r", str(style.fps), "-i", "-",
+               "-s", f"{width}x{height}", "-r", str(style.fps), "-i", "-",
                "-i", str(audio_path), "-c:v", "libx264", "-preset", "veryfast",
                "-crf", "17", "-x264-params", "threads=19:lookahead-threads=4",
                "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k",
@@ -229,7 +236,9 @@ def render_video(events, measure_times, pedal_intervals, audio_path, out_path, s
         with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
             try:
                 for index in range(frames):
-                    proc.stdin.write(render_frame(events, index, measure_times, pedal_intervals, style).tobytes())
+                    frame = (guide.frame(index) if guide else
+                             render_frame(events, index, measure_times, pedal_intervals, style))
+                    proc.stdin.write(frame.tobytes())
                 proc.stdin.close()
                 if proc.wait():
                     raise subprocess.CalledProcessError(proc.returncode, cmd)

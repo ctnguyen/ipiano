@@ -3,6 +3,8 @@
 import argparse
 from importlib import import_module
 
+from .generator.voices import DEFAULT_VOICE, VOICES
+
 
 def add_command(subparsers, name: str, module: str, handler: str = "run", **kwargs):
     """Register a command without importing its implementation."""
@@ -22,10 +24,18 @@ def build_parser() -> argparse.ArgumentParser:
     generate.add_argument("--out")
     generate.add_argument("--pdf", action="store_true")
     generate.add_argument("--video", action="store_true")
+    generate.add_argument("--plain", action="store_true",
+                          help="Falling notes only, without the sheet, counter and pedal panel")
+    generate.add_argument("--voice", choices=tuple(VOICES), default=DEFAULT_VOICE,
+                          help="Piano of the soundtrack: " + "; ".join(
+                              f"{name} = {voice.description}" for name, voice in VOICES.items())
+                          + " (default: %(default)s)")
     preview = add_command(subparsers, "preview", ".generator", handler="preview", help="Render selected frames")
     preview.add_argument("song")
     preview.add_argument("--frame", nargs="+", type=int, required=True)
     preview.add_argument("--out")
+    preview.add_argument("--plain", action="store_true",
+                         help="Falling notes only, without the sheet, counter and pedal panel")
     reader = add_command(subparsers, "read-video", ".utilities.read_video", help="Read falling notes")
     reader.add_argument("video")
     reader.add_argument("-o", "--out", help="Output events JSON")
@@ -84,6 +94,11 @@ def build_parser() -> argparse.ArgumentParser:
     finger.add_argument("score")
     finger.add_argument("--replace", action="store_true")
     finger.add_argument("-o", "--out")
+    pedal = add_command(subparsers, "pedal", ".utilities.pedaling",
+                        help="Replace the pedal marks by legato pedaling on the harmonies")
+    pedal.add_argument("score")
+    pedal.add_argument("--chords", action="store_true", help="Print measure, position and chord")
+    pedal.add_argument("-o", "--out")
     compare = add_command(subparsers, "compare", ".utilities.compare", help="Compare two performances")
     compare.add_argument("a")
     compare.add_argument("b")

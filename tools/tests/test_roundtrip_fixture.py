@@ -53,7 +53,8 @@ class RoundTripChecks:
         scratch.mkdir(parents=True, exist_ok=True)
         # Retain diagnostics even when recognition or reconciliation fails.
         directory = Path(tempfile.mkdtemp(prefix="roundtrip-", dir=scratch))
-        self.assertEqual(main(["generate", str(source), "--out", str(directory)]), 0)
+        self.assertEqual(main(["generate", str(source), "--out", str(directory),
+                               "--voice", "synth"]), 0)
         pdf, = directory.glob("*.pdf")
         video, = directory.glob("*.mp4")
         recovered_path = directory / "recovered.musicxml"
