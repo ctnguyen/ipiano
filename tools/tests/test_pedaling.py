@@ -66,7 +66,7 @@ class PedalingTests(unittest.TestCase):
             self.assertEqual(len(score.pedal_intervals()), 2)
 
     def test_songs_use_the_method(self):
-        for name in ("aline", "nu_nhi_tinh"):
+        for name in ("aline", "nu_nhi_tinh", "happy_birthday"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
                 path = ROOT / f"songs/{name}/{name}.musicxml"
                 out = Path(directory) / "out.musicxml"

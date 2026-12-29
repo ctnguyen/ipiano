@@ -100,3 +100,18 @@ class ScoreTests(unittest.TestCase):
         encoded = json.dumps(events, sort_keys=True, separators=(',', ':')).encode()
         self.assertEqual(hashlib.sha256(encoded).hexdigest(),
                          '7ce636ea750a853f90c9fd197bf121c1cc47991c5998f9fff1b92d117ce1e51e')
+
+    def test_happy_birthday(self):
+        import hashlib
+
+        path = Path(__file__).resolve().parents[2] / 'songs/happy_birthday/happy_birthday.musicxml'
+        song = read_score(path)
+        self.assertEqual(song.measure_offsets,
+                         [0, 1, 4, 7, 10, 13, 16, 19, 22, 25, 27, 31, 35, 39, 43, 47, 51, 55])
+        self.assertEqual(song.length, 61)
+        events = song.events()
+        self.assertEqual(len(events), 178)
+        self.assertEqual(len(song.pedal_intervals()), 20)
+        encoded = json.dumps(events, sort_keys=True, separators=(',', ':')).encode()
+        self.assertEqual(hashlib.sha256(encoded).hexdigest(),
+                         'd5c0ec558797fb1b7093c3c04d8efcde66949c3e527cf069519fb9c1d162d3b5')

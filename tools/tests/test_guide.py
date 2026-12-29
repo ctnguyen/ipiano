@@ -18,11 +18,15 @@ FIXTURE = Path(__file__).parent / "data/score.musicxml"
 
 class PositionTests(unittest.TestCase):
     def test_songs_fit_their_grid(self):
-        for name, measures, steps in (("aline", 83, 1992), ("nu_nhi_tinh", 66, 2064)):
+        for name, measures, steps, step in (
+            ("aline", 83, 1992, Fraction(1, 8)),
+            ("nu_nhi_tinh", 66, 2064, Fraction(1, 8)),
+            ("happy_birthday", 18, 244, Fraction(1, 4)),
+        ):
             with self.subTest(name=name):
                 score = read_score(ROOT / f"songs/{name}/{name}.musicxml")
                 position = Position(score, 3.5)
-                self.assertEqual(position.step, Fraction(1, 8))
+                self.assertEqual(position.step, step)
                 self.assertEqual(position.total, steps)
                 self.assertIsNone(position.at(0))
                 self.assertEqual(position.at(position.start)[3], 1)
@@ -41,7 +45,7 @@ class PositionTests(unittest.TestCase):
             self.assertEqual(t, first[Fraction(q)])
 
     def test_counter_never_goes_back(self):
-        for name in ("aline", "nu_nhi_tinh"):
+        for name in ("aline", "nu_nhi_tinh", "happy_birthday"):
             position = Position(read_score(ROOT / f"songs/{name}/{name}.musicxml"), 3.5)
             places = [position.at(i / 60) for i in range(210, 12600)]
             places = [p for p in places if p]
