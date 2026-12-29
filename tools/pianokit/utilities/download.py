@@ -1,5 +1,6 @@
-"""Download source material with the configured PO-token provider."""
+"""Download source material with yt-dlp."""
 import os
+import site
 import subprocess
 from pathlib import Path
 
@@ -13,8 +14,11 @@ def command(url, out, pot_script=None, pot_server=None, audio_only=False):
     if script and server:
         raise ValueError("Choose one PO-token provider")
     cmd = [find_program("yt-dlp"), "--no-overwrites",
-           "--extractor-args", "youtube:player_client=mweb",
            "--remote-components", "ejs:github", "-P", str(out)]
+    if script or server:
+        user_site = Path(site.getusersitepackages())
+        if (user_site / "yt_dlp_plugins").is_dir():
+            cmd += ["--plugin-dirs", str(user_site.parent)]
     if script:
         cmd += ["--extractor-args", f"youtubepot-bgutilscript:script_path={script}"]
     if server:
@@ -31,5 +35,8 @@ def run(args):
     try:
         subprocess.run(cmd, check=True, timeout=900)
     except subprocess.CalledProcessError as exc:
-        raise RuntimeError("Download failed; check --pot-script / PIANOKIT_POT_SCRIPT "
-                           "or --pot-server / PIANOKIT_POT_SERVER (default http://127.0.0.1:4416)") from exc
+        raise RuntimeError(
+            "Download failed. An outdated yt-dlp may be unable to handle YouTube's player. "
+            "Update with python3 -m pip install --user -U yt-dlp on Python 3.11 or later, "
+            "or replace the standalone executable with the latest official release (see README)."
+        ) from exc

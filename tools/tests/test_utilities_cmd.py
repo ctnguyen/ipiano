@@ -1,6 +1,8 @@
 import os
+import subprocess
 import tempfile
 import unittest
+from argparse import Namespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -12,7 +14,8 @@ class UtilitiesCommandTests(unittest.TestCase):
         with patch("pianokit.utilities.download.find_program", return_value="yt-dlp"), \
                 patch.dict(os.environ, {}, clear=True):
             base = download.command("url", "out")
-            self.assertIn("youtube:player_client=mweb", base)
+            self.assertNotIn("--extractor-args", base)
+            self.assertNotIn("--plugin-dirs", base)
             self.assertIn("ejs:github", base)
             self.assertIn("bestaudio", download.command("url", "out", audio_only=True))
             self.assertFalse(any("youtubepot" in s for s in base))
@@ -25,6 +28,30 @@ class UtilitiesCommandTests(unittest.TestCase):
                 self.assertIn(flag + value, download.command("url", "out", **{field: value}))
                 with patch.dict(os.environ, {env: value}):
                     self.assertIn(flag + value, download.command("url", "out"))
+
+    def test_download_adds_user_plugin_directory_for_configured_provider(self):
+        with tempfile.TemporaryDirectory() as plugin_dir, \
+                patch.object(download, "find_program", return_value="/bin/yt-dlp"), \
+                patch.object(download.site, "getusersitepackages",
+                             return_value=str(Path(plugin_dir) / "site-packages")), \
+                patch.dict(os.environ, {}, clear=True):
+            self.assertNotIn("--plugin-dirs", download.command("url", "out", pot_script="/provider.js"))
+            (Path(plugin_dir) / "site-packages" / "yt_dlp_plugins").mkdir(parents=True)
+            self.assertNotIn("--plugin-dirs", download.command("url", "out"))
+            for provider in ({"pot_script": "/provider.js"}, {"pot_server": "http://localhost:4416"}):
+                cmd = download.command("url", "out", **provider)
+                self.assertEqual(cmd[cmd.index("--plugin-dirs") + 1], plugin_dir)
+                self.assertFalse(any("player_client" in arg for arg in cmd))
+
+    def test_download_failure_suggests_updating_yt_dlp(self):
+        with tempfile.TemporaryDirectory() as out, \
+                patch.object(download, "find_program", return_value="/bin/yt-dlp"), \
+                patch.dict(os.environ, {}, clear=True), \
+                patch.object(download.subprocess, "run",
+                             side_effect=subprocess.CalledProcessError(1, "yt-dlp")):
+            args = Namespace(url="url", out=out, pot_script=None, pot_server=None, audio_only=False)
+            with self.assertRaisesRegex(RuntimeError, "outdated yt-dlp.*pip install.*standalone"):
+                download.run(args)
 
     def test_extract_audio_command(self):
         with tempfile.TemporaryDirectory() as tmp, \

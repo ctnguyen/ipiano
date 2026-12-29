@@ -13,7 +13,7 @@ analysis = ["librosa"]
 # Install with --no-deps: its playback dependency is not used and needs a compiler.
 voices = ["tinysoundfont"]
 transcribe = ["piano-transcription-inference", "torch"]
-download = ["yt-dlp", "bgutil-ytdlp-pot-provider"]
+download = ["yt-dlp>=2026.11.23; python_version >= '3.11'"]
 check = ["pymupdf", "scipy"]
 
 [project.scripts]

@@ -52,10 +52,9 @@ user (the same lists as `tools/pyproject.toml`):
 # core
 python3 -m pip install --user "music21>=9.9,<10" numpy pillow soundfile
 # extras: analysis (verify-audio, compare, score-from-notes --audio),
-# check (PDF checks of the full-song test), transcribe, download
+# check (PDF checks of the full-song test), transcribe
 python3 -m pip install --user librosa pymupdf scipy
 python3 -m pip install --user piano-transcription-inference torch
-python3 -m pip install --user yt-dlp bgutil-ytdlp-pot-provider
 # player of the recorded pianos (see Voices); --no-deps skips an unused dependency
 python3 -m pip install --user --no-deps tinysoundfont
 ```
@@ -76,12 +75,6 @@ sudo apt install ffmpeg fonts-dejavu-core poppler-utils fonts-noto-cjk
   `squashfs-root/`.
 - **Audiveris** (5.10.2) reads PDF sheets. Its `.deb` can be unpacked without root:
   `dpkg-deb -x audiveris.deb ~/tools/audiveris-extract`.
-- **YouTube downloads** need a PO token: the `bgutil-ytdlp-pot-provider` plugin (pip, above) plus
-  one provider, either
-  - script mode: clone the provider repository, run `npm install` and the build in `server/`,
-    then `export PIANOKIT_POT_SCRIPT=…/server/build/generate_once.js`; or
-  - a running provider server: `export PIANOKIT_POT_SERVER=http://127.0.0.1:4416` (the default
-    when neither is set).
 
 Programs are found on `PATH` (MuseScore as `mscore3`, `musescore3` or `mscore`; Audiveris as
 `audiveris` or `Audiveris`; `ffmpeg`, `ffprobe`, `yt-dlp`). A program that is not on `PATH`
@@ -98,6 +91,37 @@ export PIANOKIT_AUDIVERIS=~/tools/audiveris-extract/opt/audiveris/bin/Audiveris
 The variables are `PIANOKIT_MUSESCORE`, `PIANOKIT_AUDIVERIS`, `PIANOKIT_FFMPEG`,
 `PIANOKIT_FFPROBE` and `PIANOKIT_YT_DLP`. A missing program stops the command with a message
 naming what to install. MuseScore needs a display; on WSL, WSLg sets `DISPLAY`.
+
+**YouTube downloads** use yt-dlp 2026.11.23 or later and Deno on `PATH` for YouTube's
+JavaScript challenges. With Python 3.11 or later, install or update yt-dlp with
+`python3 -m pip install --user -U yt-dlp`.
+
+With Python 3.10, use the [official standalone release](https://github.com/yt-dlp/yt-dlp/releases),
+which bundles its own Python. On x86-64 Linux, download the executable and checksum list from
+the same release. For example, with 2026.12.12:
+
+```sh
+release=https://github.com/yt-dlp/yt-dlp/releases/download/2026.12.12
+curl -fLO "$release/yt-dlp_linux" &&
+curl -fLO "$release/SHA2-256SUMS" &&
+grep ' [ *]yt-dlp_linux$' SHA2-256SUMS | sha256sum -c - &&
+mkdir -p ~/.local/bin &&
+install -m 755 yt-dlp_linux ~/.local/bin/yt-dlp &&
+export PIANOKIT_YT_DLP=~/.local/bin/yt-dlp
+```
+
+`pk download` uses yt-dlp's default YouTube clients. To use an optional PO-token provider,
+install `bgutil-ytdlp-pot-provider` with `python3 -m pip install --user bgutil-ytdlp-pot-provider`
+using the same Python that runs `pk`. Match the plugin's major version to the provider's.
+When a provider is configured and the user site-packages directory contains plugins,
+`pk` passes its parent directory to yt-dlp so the standalone executable can load them. Configure either:
+
+- Script mode. Clone the [provider repository](https://github.com/Brainicism/bgutil-ytdlp-pot-provider)
+  at the matching tag (for example, `1.3.1`). With Node.js 20+ and npm 9+, run
+  `npm ci && npx tsc` in its `server/` directory, then pass the absolute path to
+  `server/build/generate_once.js` with `--pot-script` or set `PIANOKIT_POT_SCRIPT`.
+- Server mode. Start the provider and pass `--pot-server http://127.0.0.1:4416` or set
+  `PIANOKIT_POT_SERVER` to its URL.
 
 Nothing is installed from this repository. Commands run from the project root:
 
