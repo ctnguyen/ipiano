@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <score-partwise version="4.0">
   <work>
-    <work-title>Nữ Nhi Tình – Bản kết hợp</work-title>
+    <work-title>Nữ Nhi Tình</work-title>
   </work>
-  <movement-title>Nữ Nhi Tình – Bản kết hợp</movement-title>
+  <movement-title>Nữ Nhi Tình</movement-title>
   <identification>
     <encoding>
       <encoding-date>2026-12-19</encoding-date>
@@ -13,7 +13,6 @@
       <miscellaneous-field name="source-video">https://www.youtube.com/watch?v=ZGA75MPMIH8</miscellaneous-field>
       <miscellaneous-field name="source-intro">FMsClFnrwnI, 0:00–0:28.6, transposed +3</miscellaneous-field>
       <miscellaneous-field name="counter-splice">111 141</miscellaneous-field>
-      <miscellaneous-field name="output-stem">NuNhiTinh_Kethop</miscellaneous-field>
     </miscellaneous>
   </identification>
   <defaults>
@@ -5090,7 +5089,7 @@
       </attributes>
       <direction placement="above">
         <direction-type>
-          <words>Đoạn chèn</words>
+          <words>Interlude</words>
         </direction-type>
       </direction>
       <note attack="-3.58113538823090493679046630859375E-11" release="-173.823529411801018795813433825969696044921875">
@@ -5859,7 +5858,7 @@
       </attributes>
       <direction placement="above">
         <direction-type>
-          <words>E♭ · Lấy đà trở lại bản chính</words>
+          <words>E♭ · Pickup to main theme</words>
         </direction-type>
       </direction>
       <note release="-142.0588235293899970201891846954822540283203125">

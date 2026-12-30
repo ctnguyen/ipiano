@@ -1,6 +1,6 @@
 # Nữ Nhi Tình
 
-`nu_nhi_tinh.musicxml`, title "Nữ Nhi Tình – Bản kết hợp" (the combined version). Rules and methods common to all songs
+`nu_nhi_tinh.musicxml`, title "Nữ Nhi Tình" (the combined version). Rules and methods common to all songs
 are in [`songs/README.md`](../README.md); this file only holds what is particular to this one.
 
 ## The arrangement
@@ -8,7 +8,7 @@ are in [`songs/README.md`](../README.md); this file only holds what is particula
 - **Main part:** the "hard" arrangement of Maiden's Love (女兒情), E♭ major, 4/4, ♩ = 75.
 - **Intro:** the first 28.6 s (0:00–0:28.6) of the YouTube video `FMsClFnrwnI`, transposed up
   3 semitones and inserted at the start of beat 4 of measure 28. Measure 28 becomes a 3/4
-  measure, measure 29 is the 1/4 pickup of the inserted passage ("Đoạn chèn"), measures 30–36
+  measure, measure 29 is the 1/4 pickup of the inserted passage ("Interlude"), measures 30–36
   are the intro in 4/4, and measure 37 (2/4) holds its final chord and the pickup back into the
   main part. 66 measures in all, 1171 played notes (1090 main, 81 intro), 7 pages, 30 systems.
 - **Pedal:** 84 presses (see [Pedal marks](#pedal-marks)).
@@ -37,7 +37,6 @@ are in [`songs/README.md`](../README.md); this file only holds what is particula
   - `source-video`: <https://www.youtube.com/watch?v=ZGA75MPMIH8> (the falling-notes video of
     the main part);
   - `source-intro`: `FMsClFnrwnI, 0:00–0:28.6, transposed +3`;
-  - `output-stem`: `NuNhiTinh_Kethop` (the name of the generated files);
   - `counter-splice`: `111 141`, the inserted passage in quarters. The original video's measure
     counter was computed with floating-point splice arithmetic; this field lets the generator
     reproduce that clock exactly.
@@ -64,7 +63,8 @@ source recordings.
 pk generate songs/nu_nhi_tinh/nu_nhi_tinh.musicxml
 ```
 
-This writes `output/nu_nhi_tinh/NuNhiTinh_Kethop_YYYYMMDD.pdf` and `.mp4`, dated today.
+This writes `output/nu_nhi_tinh/Nữ Nhi Tình_YYYYmmDDThhmmss.pdf` and `.mp4`,
+using this README's title and one shared local timestamp. You can remove the timestamp afterward.
 
 ## Where the song file comes from
 

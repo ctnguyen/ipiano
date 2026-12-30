@@ -20,7 +20,6 @@ def build_parser() -> argparse.ArgumentParser:
     events.add_argument("song", help="MusicXML song file")
     generate = add_command(subparsers, "generate", ".generator", help="Generate practice sheet and video")
     generate.add_argument("song")
-    generate.add_argument("--date")
     generate.add_argument("--out")
     generate.add_argument("--pdf", action="store_true")
     generate.add_argument("--video", action="store_true")

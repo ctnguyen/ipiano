@@ -1,8 +1,10 @@
 """Generate practice sheets and falling-note videos."""
+from dataclasses import replace
+from datetime import datetime
 from pathlib import Path
 import tempfile
 
-from ..outputs import dated_targets, generation_dir, refuse_existing
+from ..outputs import generation_dir, refuse_existing, song_title, timestamped_targets
 from ..score import read_score
 
 
@@ -14,11 +16,12 @@ def _guide(args, score, events, pedals, style):
 
 
 def run(args):
+    timestamp = datetime.now()
     score = read_score(args.song)
-    targets = dated_targets(args.song, score.metadata.get("output-stem"),
-                            date_string=args.date, out=args.out,
-                            pdf=args.pdf or not args.video,
-                            video=args.video or not args.pdf)
+    title = song_title(args.song, score)
+    targets = timestamped_targets(args.song, title, timestamp, out=args.out,
+                                  pdf=args.pdf or not args.video,
+                                  video=args.video or not args.pdf)
     refuse_existing(targets.values())
     if "video" in targets:
         from .voices import check_voice
@@ -32,7 +35,7 @@ def run(args):
         from .loudness import read_strengths
         from .voices import write_voice
         from .video import DEFAULT_STYLE, counter_times, frame_count, render_video
-        style = DEFAULT_STYLE
+        style = replace(DEFAULT_STYLE, title=title)
         events = score.events(style.lead_in)
         pedals = score.pedal_intervals(style.lead_in)
         with tempfile.TemporaryDirectory(dir=targets["video"].parent) as directory:
@@ -50,7 +53,7 @@ def preview(args):
     from PIL import Image
     from .video import DEFAULT_STYLE, counter_times, frame_count, render_frame
     score = read_score(args.song)
-    style = DEFAULT_STYLE
+    style = replace(DEFAULT_STYLE, title=song_title(args.song, score))
     events = score.video_events(style.lead_in)
     pedals = score.pedal_intervals(style.lead_in)
     out = Path(args.out) if args.out else generation_dir(args.song)

@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import subprocess
 import tempfile
+import unicodedata
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -29,6 +30,7 @@ class Style:
     counter_size: int = 21
     low: int = 21
     high: int = 108
+    title: str = ""
 
     @property
     def fall_height(self):
@@ -57,6 +59,26 @@ class Style:
     @cached_property
     def counter_font(self):
         return ImageFont.truetype(self.font, self.counter_size)
+
+    @cached_property
+    def backdrop(self):
+        fall = self.fall_height
+        canvas = np.tile(np.array(self.background, dtype=np.uint8), (fall, self.width, 1))
+        if self.title and self.width > 64:
+            title = unicodedata.normalize("NFC", self.title)
+            for size in range(128, 0, -1):
+                glyph = name_glyph(self.font, title, size)
+                if not glyph.size:
+                    break
+                h, w = glyph.shape
+                if w <= self.width - 64 and h <= fall * 0.6:
+                    paste_mask(canvas, glyph, (self.width - w) // 2, (fall - h) // 2,
+                               (36, 36, 36))
+                    break
+        for pitch, (x0, _, _) in self.geometry.items():
+            if pitch % 12 == 0:
+                canvas[:, x0:x0 + 1] = 34
+        return canvas
 
 
 DEFAULT_STYLE = Style()
@@ -141,7 +163,8 @@ def name_glyph(path, name, size):
     left, top, right, bottom = font.getbbox(name)
     img = Image.new("L", (right - left, bottom - top))
     ImageDraw.Draw(img).text((-left, -top), name, font=font, fill=255)
-    return np.asarray(img.crop(img.getbbox()))
+    bounds = img.getbbox()
+    return np.asarray(img.crop(bounds)) if bounds else np.zeros((0, 0), dtype=np.uint8)
 
 
 def key_name_glyph(path, name, width):
@@ -240,10 +263,7 @@ def render_frame(events, frame_index, measure_times=(), pedal_intervals=(), styl
     hit_top = style.hit_top
     look = style.lookahead
     speed = fall / look
-    canvas = np.tile(np.array(style.background, dtype=np.uint8), (fall, style.width, 1))
-    for m, (x0, _, _) in style.geometry.items():
-        if m % 12 == 0:
-            canvas[:, x0:x0 + 1] = 34
+    canvas = style.backdrop.copy()
     pressed = {}
     bars = []
     for event in events:

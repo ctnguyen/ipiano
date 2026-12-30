@@ -21,8 +21,8 @@ song's README wins for that song, because it records decisions made on purpose.
 
 `songs/<name>/`, named in lower case with underscores, holds two committed files:
 
-- **`<name>.musicxml`**, the song itself and the only input of the generator;
-- **`README.md`**, the song's own notes ([contents below](#what-a-songs-readme-records)).
+- **`<name>.musicxml`**, the song itself: everything the generator needs except the official title;
+- **`README.md`**, the official title and the song's own notes ([contents below](#what-a-songs-readme-records)).
 
 Generated sheets and videos are never stored here (see
 [Media files](../README.md#media-files)).
@@ -30,12 +30,13 @@ Generated sheets and videos are never stored here (see
 ## What the musicxml file must contain
 
 The video shows the sheet, the position, the pedal and the falling notes together, and takes all of
-them from this file. A song is finished only when its file has:
+them from this file. Only the title behind the notes comes from the song's README (item 7). A song is
+finished only when it has:
 
 1. **Notes:** exact rhythm, two staves (first staff right hand, second staff left hand), each note
    on the staff of the hand that plays it, with a finger number on every note.
 2. **Measures, key, time signature and tempo.** The Bar and Step counters of the video are computed
-   from them ([how](../README.md#the-top-bar)); nothing extra has to be written for the counters.
+   from them ([how](../README.md#the-guided-panel)); nothing extra has to be written for the counters.
 3. **Pedal marks** for the whole song: `<pedal type="start"/>` and `<pedal type="stop"/>` at every
    press and release, written by [`pk pedal`](#pedal). Only a song really meant to be played without
    pedal has none, and its README says so.
@@ -47,12 +48,20 @@ them from this file. A song is finished only when its file has:
    set the loudness of the video. For a single note that must differ from its passage, such as a soft
    ornament, use the standard `dynamics` attribute of the note: a percentage of MIDI strength 90, so
    `<note dynamics="50">` is played at 45. It does not show on the sheet.
-7. **Metadata** in `<identification><miscellaneous>`: `output-stem` (name of the generated files),
-   the source links (`source-video` and similar), and any field the generator needs for this song.
+7. **Official song title** in the first `# Title` heading of the song's UTF-8 `README.md`.
+   For `songs/<slug>/<slug>.musicxml`, generation preserves the heading's case, spaces and
+   diacritics in the video backdrop and in `<Song Name>_YYYYmmDDThhmmss.pdf` and `.mp4`.
+   Both files use the same local generation timestamp, which you can remove afterward.
+   Keep the MusicXML title elements in sync for engraving and standalone use. Standalone
+   generation uses MusicXML alone. Keep source links and any song-specific fields in
+   `<identification><miscellaneous>`.
 
 **Stay within standard MusicXML**, so that other programs can use the file. Anything that changes how
 the song looks or sounds is written with a standard element or attribute, never with a metadata field
 of our own when a standard way exists. Other programs show or play what they support and skip the rest.
+
+**Write all text in the sheet in standard international notation or English**: section names, technical
+terms and notes to the player. Only the song title keeps its own language.
 
 ## Methods
 
@@ -162,7 +171,7 @@ expects each song's marks to be the ones the tool gives.
 7. **Save** as `songs/<name>/<name>.musicxml` with
    [everything it must contain](#what-the-musicxml-file-must-contain), and write its README.
 8. **Generate and check:** `pk generate`, then
-   `pk verify-audio SOURCE output/<name>/<stem>_<date>.mp4` (`--cut START-END` removes a passage from
+   `pk verify-audio SOURCE "output/<name>/<Song Name>_YYYYmmDDThhmmss.mp4"` (`--cut START-END` removes a passage from
    the test audio, `--section START-END` compares one window of both). Similarity with the source is
    a guide, not a goal: false notes can raise it. Then listen to the whole song.
 9. **Ask what the song taught:** a better method goes into this file; a tooling gap goes into the

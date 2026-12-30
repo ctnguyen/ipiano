@@ -1,3 +1,4 @@
+from dataclasses import replace
 from fractions import Fraction
 from pathlib import Path
 import tempfile
@@ -121,6 +122,16 @@ class GuideTests(unittest.TestCase):
             self.assertEqual(frame.shape, (guide.size[1], guide.size[0], 3))
             np.testing.assert_array_equal(frame[-style.height:],
                                           render_frame(self.events, index, style=style, legend=False))
+
+    def test_title_is_centered_in_the_guided_falling_field(self):
+        guide = self.make_guide(())
+        baseline = guide.frame(0)
+        guide.style = replace(guide.style, title="Nữ Nhi Tình")
+        titled = guide.frame(0)
+        y, _ = np.nonzero(np.any(baseline != titled, axis=2))
+        self.assertGreater(y.size, 0)
+        center = guide.sheet.panel_height + (guide.style.fall_height - 1) / 2
+        self.assertAlmostEqual((y.min() + y.max()) / 2, center, delta=0.5)
 
     def test_system_transition_and_duplicate_column(self):
         page = Image.new("RGB", (1200, 900), "white")

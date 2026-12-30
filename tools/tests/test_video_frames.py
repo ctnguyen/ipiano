@@ -1,5 +1,7 @@
+from dataclasses import replace
 import hashlib
 from pathlib import Path
+import unicodedata
 import unittest
 from unittest.mock import patch
 
@@ -28,6 +30,37 @@ class VideoFrameTests(unittest.TestCase):
                 frame = render_frame(self.events, index, self.score.measure_starts)
                 self.assertEqual(frame.shape, (600, 1600, 3))
                 self.assertEqual(hashlib.sha256(frame.tobytes()).hexdigest(), expected)
+
+    def test_title_ink_centering_fit_and_combining_marks(self):
+        base = video.DEFAULT_STYLE
+        title = "Nữ Nhi Tình"
+        normal = replace(base, title=title)
+        decomposed = replace(base, title=unicodedata.normalize("NFD", title))
+        np.testing.assert_array_equal(normal.backdrop, decomposed.backdrop)
+        for style in (normal, replace(base, title=(title + " ") * 4 + "Happy Birthday")):
+            with self.subTest(title=style.title):
+                y, x = np.nonzero(np.any(style.backdrop != base.backdrop, axis=2))
+                self.assertGreater(y.size, 0)
+                self.assertLessEqual(abs(x.min() + x.max() - (style.width - 1)), 1)
+                self.assertLessEqual(abs(y.min() + y.max() - (style.fall_height - 1)), 1)
+                self.assertGreaterEqual(x.min(), 32)
+                self.assertLess(x.max(), style.width - 32)
+                self.assertGreaterEqual(y.min(), int(style.fall_height * 0.2))
+                self.assertLess(y.max(), style.fall_height * 0.8)
+
+    def test_opaque_bar_covers_title_and_backdrop_is_cached(self):
+        base = video.DEFAULT_STYLE
+        style = replace(base, title="Nữ Nhi Tình")
+        event = dict(t=0.6, d=1, p=67, hand="R", f=3)
+        backdrop = style.backdrop
+        untitled = render_frame([event], 0, style=base)
+        titled = render_frame([event], 0, style=style)
+        left, right, _ = style.geometry[event["p"]]
+        ys, xs = slice(140, 310), slice(left + 2, right - 2)
+        self.assertTrue(np.any(backdrop[ys, xs] != base.backdrop[ys, xs]))
+        np.testing.assert_array_equal(titled[ys, xs], untitled[ys, xs])
+        self.assertIs(style.backdrop, backdrop)
+        self.assertIsNot(render_frame([event], 1, style=style), backdrop)
 
     def test_pedal_indicator(self):
         for index in (219, 222, 257, 258, 305, 306, 330, 402, 403):

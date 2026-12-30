@@ -1,6 +1,8 @@
 """Live round trips through the public generator and reverse commands."""
 
 from collections import Counter
+from contextlib import closing
+from dataclasses import replace
 from fractions import Fraction
 import json
 import os
@@ -8,12 +10,17 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+import wave
+
+import numpy as np
 
 from pianokit.cli import main
 from pianokit.external import find_program, ProgramNotFound
 from pianokit.generator import video
+from pianokit.outputs import song_title
 from pianokit.score import read_score
-from pianokit.utilities.media import video_info, video_layout
+from pianokit.utilities.media import iter_frames, video_info, video_layout
+from pianokit.utilities.read_video import COLS, LUMA, THR, read_video
 
 ROOT = Path(__file__).resolve().parents[2]  # repository root (songs/, output/)
 TESTS = Path(__file__).resolve().parent
@@ -100,12 +107,37 @@ class FixtureRoundTrip(RoundTripChecks, unittest.TestCase):
         with patch.object(video, "render_video", wraps=video.render_video) as render:
             self.roundtrip(source)
         events, _, _, _, _, style, guide = render.call_args.args
-        self.assertEqual(events, read_score(source).video_events(style.lead_in))
+        score = read_score(source)
+        self.assertEqual(events, score.video_events(style.lead_in))
+        self.assertEqual(guide.style.title, song_title(source, score))
         self.assertIs(guide.events, events)
         path = render.call_args.args[4]
         self.assertGreater(guide.style.fall_height, style.fall_height)
         self.assertEqual(video_layout(path), (2, guide.style.fall_height))
         self.assertEqual(video_info(path), (*guide.size, style.fps))
+
+    def test_encoded_title_stays_below_reader_threshold(self):
+        for program in ("ffmpeg", "ffprobe"):
+            try:
+                find_program(program)
+            except ProgramNotFound as error:
+                self.skipTest(str(error))
+        style = replace(video.DEFAULT_STYLE, title="Nữ Nhi Tình", lead_in=0, tail=0.25)
+        with tempfile.TemporaryDirectory() as directory:
+            audio = Path(directory) / "silence.wav"
+            with wave.open(str(audio), "wb") as wav:
+                wav.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+                wav.writeframes(bytes(4000))
+            path = Path(directory) / "titled.mp4"
+            video.render_video([], (), (), audio, path, style)
+            with closing(iter_frames(path)) as frames:
+                _, frame = next(frames)
+            ink = np.any(style.backdrop[:, COLS] != video.DEFAULT_STYLE.backdrop[:, COLS],
+                         axis=2)
+            luma = frame[:style.fall_height, COLS] @ LUMA
+            self.assertGreater(float(luma[ink].max()), 25)
+            self.assertLess(float(luma[ink].max()), THR[True][0])
+            self.assertEqual(read_video(path), [])
 
     def test_missing_program_skip(self):
         with patch.dict(os.environ, {"PATH": "/missing"}, clear=True):

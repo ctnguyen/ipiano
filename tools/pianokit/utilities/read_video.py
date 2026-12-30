@@ -22,7 +22,8 @@ NOTE_COL = {(False, 'R'): RH, (False, 'L'): LH,
             (True, 'R'): (RH * 0.72).astype(np.uint8).astype(int),
             (True, 'L'): (LH * 0.72).astype(np.uint8).astype(int)}
 # luma thresholds bg/border/interior per key family (white, black)
-THR = {False: (45.0, 110.0), True: (34.0, 78.0)}
+# 42 stays above the encoded title gray and below the dark border rows of the bars
+THR = {False: (45.0, 110.0), True: (42.0, 78.0)}
 
 
 def frame_time(fi):

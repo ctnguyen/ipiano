@@ -100,8 +100,8 @@ made it easier to distinguish those effects from new attacks.
 PYTHONPATH=tools python3 -m pianokit generate songs/happy_birthday/happy_birthday.musicxml
 ```
 
-The `output-stem` is `Happy_Birthday`. Generation writes
-`output/happy_birthday/Happy_Birthday_YYYYMMDD.pdf` and `.mp4`.
+This writes `output/happy_birthday/Happy Birthday_YYYYmmDDThhmmss.pdf` and `.mp4`,
+using this README's title and one shared local timestamp. You can remove the timestamp afterward.
 
 The default suite has checks for the score counts and event hash in `test_score.py`, the pedal
 method in `test_pedaling.py`, and the position counter in `test_guide.py`. There is no full-song test.

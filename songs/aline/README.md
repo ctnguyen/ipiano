@@ -45,7 +45,7 @@ what is particular to this one.
 
 ## Metadata and timing in the file
 
-- `output-stem` is `Aline`; `source-video` and `melody-reference` are the links above.
+- `source-video` and `melody-reference` are the links above.
 - **Loudness is written only in standard MusicXML:** the dynamics and hairpins of the sheet, and a
   `dynamics` attribute on 74 single notes that must be softer than their passage: ornaments, the
   octave at the end of measure 61, and the left-hand notes that bridge the cadences.
@@ -60,7 +60,8 @@ what is particular to this one.
 pk generate songs/aline/aline.musicxml
 ```
 
-This writes `output/aline/Aline_YYYYMMDD.pdf` and `.mp4`, dated today.
+This writes `output/aline/Aline_YYYYmmDDThhmmss.pdf` and `.mp4`,
+using this README's title and one shared local timestamp. You can remove the timestamp afterward.
 
 ## Where the song file comes from
 

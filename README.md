@@ -10,9 +10,8 @@ video with a finger number on every note.
 
 This repository keeps that work reusable:
 
-- `songs/` holds one folder per finished song: a MusicXML file, the only input needed to
-  regenerate the sheet and the video (notes, fingering, layout, the performance timing the video
-  needs and a few metadata fields), and a README with the song's own notes (see
+- `songs/` holds one folder per finished song: a MusicXML file with notes, fingering, layout,
+  performance timing and metadata, and a README with the official title and the song's own notes (see
   [Documentation](#documentation)).
 - `tools/` is a self-contained Python project:
   - `tools/pyproject.toml` declares the package, its dependencies and the `pk` command;
@@ -67,10 +66,12 @@ sudo apt install ffmpeg fonts-dejavu-core poppler-utils fonts-noto-cjk
 
 - **ffmpeg** (with ffprobe) encodes and decodes the videos. Reproducing an earlier video frame
   for frame needs the same x264 build; a song's README records which one when that matters.
-- **DejaVu Sans** (`/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf`) draws the digits and the
-  counter in the video.
+- **DejaVu Sans** (`/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf`) draws the digits, the
+  counter and the song title in the video. It has no Chinese, Japanese or Korean characters: in a
+  title they show as empty boxes behind the falling notes.
 - Optional: install `fonts-dejavu-extra` for the oblique pedal **UP** label. The regular face is used when it is absent.
-- A **CJK font** (for example Noto Sans CJK) for titles with Chinese characters.
+- A **CJK font** (for example Noto Sans CJK) for titles with Chinese characters on
+  the engraved sheet. The title in the video does not use it.
 - **MuseScore 3** (3.6.2 AppImage) engraves the PDF. On WSL, extract the AppImage instead of
   running it through FUSE: `./MuseScore-3.6.2.AppImage --appimage-extract` creates
   `squashfs-root/`.
@@ -193,15 +194,17 @@ really necessary.
 pk generate songs/<name>/<name>.musicxml
 ```
 
-This writes `output/<name>/<output-stem>_YYYYMMDD.pdf` and `.mp4`, dated today (each song's
-README gives its exact command). What the song file must contain is in
+This writes `output/<name>/<Song Name>_YYYYmmDDThhmmss.pdf` and `.mp4`. Both
+files use the same local generation timestamp. The first level-one heading in the song's
+README supplies the name for repository songs. Standalone songs use MusicXML alone, choosing
+the work title, movement title, legacy filename metadata or input file stem in that order.
+You can remove the timestamp from finished files. What a song file must contain is in
 [`songs/README.md`](songs/README.md#what-the-musicxml-file-must-contain).
 
-- `--date YYYYMMDD` sets the date, `--out DIR` the folder, `--pdf` or `--video` only one of the
-  two.
-- **No overwrite:** `generate` refuses to start when any requested file already exists. Every
-  change gives new files with a new date; older versions stay for comparison, and the newest
-  version is the one with the largest date.
+- `--out DIR` changes the destination. Use `--pdf` or `--video` to request one file.
+- **No overwrite:** `generate` refuses to start when any requested target already exists,
+  including a repeat invocation in the same second. Older versions stay for comparison; the
+  newest one has the latest timestamp.
 - `pk events SONG` prints the note list as JSON; `pk preview SONG --frame N …` writes single
   video frames as PNG.
 - `--plain` (for `generate` and `preview`) leaves out the sheet, counter and pedal panel above the

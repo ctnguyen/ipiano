@@ -105,6 +105,17 @@ class ScoreTests(unittest.TestCase):
                          'd97fc2260a3292ca74197e44a47c6d5b3dfd2c22cd8e3c80e2d9c3354f1ac4f5')
         self.assertEqual(len(song.pedal_intervals()), 84)
 
+    def test_sheet_text_is_international_or_english(self):
+        songs = sorted((Path(__file__).resolve().parents[2] / "songs").glob("*/*.musicxml"))
+        self.assertTrue(songs)
+        for song in songs:
+            for element in ET.parse(song).iter():
+                if element.tag in ("work-title", "movement-title"):
+                    continue
+                for text in (element.text or "", *element.attrib.values()):
+                    with self.subTest(song=song.name, text=text):
+                        self.assertFalse([c for c in text if c.isalpha() and not c.isascii()])
+
     def test_aline(self):
         import hashlib
 
