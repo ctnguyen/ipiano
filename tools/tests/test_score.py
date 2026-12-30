@@ -99,7 +99,7 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(len(song.pedal_intervals()), 85)
         encoded = json.dumps(events, sort_keys=True, separators=(',', ':')).encode()
         self.assertEqual(hashlib.sha256(encoded).hexdigest(),
-                         '219b39f5a80ee09dba4573cc3b0c677b64b4fb60a9790586ccb20b0f0da763a0')
+                         'e31b1d703c9727de082c5b2936d7f59be21254610906b10228c86888fbd9e7f8')
 
     def test_happy_birthday(self):
         import hashlib

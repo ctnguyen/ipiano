@@ -46,9 +46,9 @@ what is particular to this one.
 ## Metadata and timing in the file
 
 - `output-stem` is `Aline`; `source-video` and `melody-reference` are the links above.
-- `ornaments` lists the ornament notes as `BAR:EIGHTH=AMOUNT`, the place counted from the bar line and
-  how much softer than the tune the note is meant to be. `lower-led` lists the octave whose lower key
-  leads. The generator does not read these two fields.
+- **Loudness is written only in standard MusicXML:** the dynamics and hairpins of the sheet, and a
+  `dynamics` attribute on 74 single notes that must be softer than their passage: ornaments, the
+  octave at the end of measure 61, and the left-hand notes that bridge the cadences.
 - Every note has an `attack` and a `release` attribute: the video and audio keep a steady tempo
   that eases into each new section and slows down from measure 81, while the sheet shows a regular 6/8.
 - Pedal marks come from `pk pedal`, following the [common method](../README.md#pedal) with no
@@ -132,19 +132,15 @@ that moment, not about every note of the measure.
 Fingers come from the fixed left-hand figures and from `pk finger`, corrected by hand. The pedal comes
 from `pk pedal`. The timing is even, with a slight breath at each new section and a slowing ending.
 
-The approved soundtrack followed the dynamics. MIDI strength of the tune: 88 at *mf*, changed by −34 at
-*pp*, −24 at *p*, −12 at *mp*, +12 at *f*, +26 at *ff*, and evenly through hairpins. Inner right-hand notes
-start from 66 (74 for the lower note of an octave) and take 0.8 of that change; the left hand starts from
-66 below C3 and 56 above, and takes 0.75 of it. The added cadence notes are 9 softer. The last chord
-fades over 0.85 s.
+The loudness follows the dynamics of the sheet (`tools/pianokit/generator/loudness.py`), except for the
+notes with their own `dynamics` attribute. The last chord is held longer than written, so that it dies
+away by itself.
 
 ## Where it can still improve
 
 Most promising first. The player's ear decides: the measurements show what was struck, not what is
 beautiful.
 
-- **The sound of `pk generate`.** Its soundtrack is flat compared with the approved one. Making it read
-  dynamics, `ornaments` and `lower-led` as described above would help every song.
 - **More breathing.** The timing is regular by choice. The source is freer inside the phrases, and a
   little rubato measured from it may be the largest musical gain left.
 - **The left hand** could follow the real player more closely. Its patterns repeat a lot, and the source
@@ -160,12 +156,11 @@ beautiful.
 ## Verification numbers
 
 - Audio similarity with the source (chroma DTW, `pk verify-audio`, `ydp` voice): 0.931, against 0.936
-  for the first version. Removing notes lowers it slightly by design. It was measured on a rendering
-  that follows the dynamics (see the tooling gaps).
+  for the first version. Removing notes lowers it slightly by design.
 - No key is struck by both hands at once and no finger holds two keys.
 
 Canonical event list SHA-256 (sorted-key compact JSON of `pk events`):
-`219b39f5a80ee09dba4573cc3b0c677b64b4fb60a9790586ccb20b0f0da763a0`.
+`e31b1d703c9727de082c5b2936d7f59be21254610906b10228c86888fbd9e7f8`.
 
 ## Tests for this song
 
@@ -179,5 +174,3 @@ full-song test.
   key's natural overtone level would remove most of them.
 - `pk score-from-notes` does not produce playable hands, ornaments or a layout from a free live
   performance.
-- `pk generate` ignores dynamics, the softer touch of ornaments and slow releases, so its soundtrack is
-  more even than the version that was listened to and approved.

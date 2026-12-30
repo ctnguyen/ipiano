@@ -8,8 +8,6 @@
       <miscellaneous-field name="output-stem">Aline</miscellaneous-field>
       <miscellaneous-field name="source-video">https://www.youtube.com/watch?v=0nbpKz_O7p8</miscellaneous-field>
       <miscellaneous-field name="melody-reference">https://www.youtube.com/watch?v=sjXALI3Adn8</miscellaneous-field>
-      <miscellaneous-field name="lower-led">61:5</miscellaneous-field>
-      <miscellaneous-field name="ornaments">6:4.75=20 8:2.5=16 10:5.5=20 10:5.75=20 14:4.75=20 16:2.5=16 18:5.5=20 18:5.75=20 22:2.5=16 27:2.5=16 28:2=16 29:5.75=20 30:0=8 30:0.25=20 31:2.5=16 34:2=24 34:2.25=20 34:2.5=16 41:2.5=16 43:4=12 43:4.5=12 43:5=14 43:5.5=16 44:4.5=16 45:4.5=12 45:4.75=20 47:2.5=16 48:4=20 48:4.5=16 48:5=10 49:2.5=16 57:4.5=14 60:2.5=16 61:2.5=16 61:4.5=14 63:5.5=16 64:2.5=16 65:2.5=16 65:5.25=12 65:5.5=16 67:5.5=16 68:2.5=16 68:5.75=20 69:0=8 69:0.25=20 69:0.5=8 69:0.75=20 69:2.5=16 72:2.5=16</miscellaneous-field>
     </miscellaneous>
   </identification>
   <defaults>
@@ -507,7 +505,7 @@
           <technical><fingering placement="above">3</fingering></technical>
         </notations>
       </note>
-      <note attack="22" release="-9">
+      <note attack="22" release="-9" dynamics="48.9">
         <pitch>
           <step>B</step>
           <octave>5</octave>
@@ -620,7 +618,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="2" release="-27">
+      <note attack="2" release="-27" dynamics="53.3">
         <pitch>
           <step>E</step>
           <octave>4</octave>
@@ -808,7 +806,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="4" release="-21">
+      <note attack="4" release="-21" dynamics="48.9">
         <pitch>
           <step>B</step>
           <octave>4</octave>
@@ -825,7 +823,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="-13" release="303">
+      <note attack="-13" release="303" dynamics="48.9">
         <pitch>
           <step>G</step>
           <alter>1</alter>
@@ -1072,7 +1070,7 @@
           <technical><fingering placement="above">2</fingering></technical>
         </notations>
       </note>
-      <note attack="22" release="-9">
+      <note attack="22" release="-9" dynamics="48.9">
         <pitch>
           <step>B</step>
           <octave>4</octave>
@@ -1197,7 +1195,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="1" release="-29">
+      <note attack="1" release="-29" dynamics="53.3">
         <pitch>
           <step>E</step>
           <octave>4</octave>
@@ -1379,7 +1377,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="3" release="-22">
+      <note attack="3" release="-22" dynamics="48.9">
         <pitch>
           <step>B</step>
           <octave>4</octave>
@@ -1396,7 +1394,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="-13" release="303">
+      <note attack="-13" release="303" dynamics="48.9">
         <pitch>
           <step>G</step>
           <alter>1</alter>
@@ -1630,7 +1628,7 @@
           <technical><fingering placement="above">1</fingering></technical>
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="53.3">
         <pitch>
           <step>A</step>
           <octave>4</octave>
@@ -2037,7 +2035,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="66.7">
         <pitch>
           <step>C</step>
           <octave>5</octave>
@@ -2119,7 +2117,7 @@
           <technical><fingering placement="above">3</fingering></technical>
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="66.7">
         <pitch>
           <step>C</step>
           <octave>6</octave>
@@ -2306,7 +2304,7 @@
           <technical><fingering placement="above">5</fingering></technical>
         </notations>
       </note>
-      <note attack="-11" release="-9">
+      <note attack="-11" release="-9" dynamics="53.3">
         <pitch>
           <step>G</step>
           <alter>1</alter>
@@ -2327,7 +2325,7 @@
       </note>
     </measure>
     <measure number="30">
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="75.6">
         <pitch>
           <step>G</step>
           <alter>1</alter>
@@ -2346,7 +2344,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="11" release="-9">
+      <note attack="11" release="-9" dynamics="53.3">
         <pitch>
           <step>G</step>
           <alter>1</alter>
@@ -2514,7 +2512,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="66.7">
         <pitch>
           <step>C</step>
           <octave>6</octave>
@@ -2749,7 +2747,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="49" release="57">
+      <note attack="49" release="57" dynamics="35.6">
         <pitch>
           <step>E</step>
           <octave>4</octave>
@@ -2766,7 +2764,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="65" release="73">
+      <note attack="65" release="73" dynamics="48.9">
         <pitch>
           <step>G</step>
           <octave>4</octave>
@@ -2783,7 +2781,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="82" release="69">
+      <note attack="82" release="69" dynamics="53.3">
         <pitch>
           <step>C</step>
           <octave>5</octave>
@@ -3471,7 +3469,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="2" release="-27">
+      <note attack="2" release="-27" dynamics="53.3">
         <pitch>
           <step>E</step>
           <octave>4</octave>
@@ -3634,7 +3632,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="17" release="4">
+      <note attack="17" release="4" dynamics="57.8">
         <pitch>
           <step>C</step>
           <octave>5</octave>
@@ -3648,7 +3646,7 @@
           <technical><fingering>4</fingering></technical>
         </notations>
       </note>
-      <note attack="13" release="0">
+      <note attack="13" release="0" dynamics="57.8">
         <pitch>
           <step>D</step>
           <octave>5</octave>
@@ -3662,7 +3660,7 @@
           <technical><fingering>5</fingering></technical>
         </notations>
       </note>
-      <note attack="9" release="-5">
+      <note attack="9" release="-5" dynamics="55.6">
         <pitch>
           <step>C</step>
           <octave>5</octave>
@@ -3676,7 +3674,7 @@
           <technical><fingering>4</fingering></technical>
         </notations>
       </note>
-      <note attack="4" release="-9">
+      <note attack="4" release="-9" dynamics="53.3">
         <pitch>
           <step>B</step>
           <octave>4</octave>
@@ -3764,7 +3762,7 @@
           <technical><fingering placement="above">1</fingering></technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="53.3">
         <pitch>
           <step>B</step>
           <octave>5</octave>
@@ -3840,7 +3838,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="57.8">
         <pitch>
           <step>E</step>
           <octave>5</octave>
@@ -3857,7 +3855,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="40.0">
         <pitch>
           <step>C</step>
           <octave>5</octave>
@@ -4011,7 +4009,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="53.3">
         <pitch>
           <step>A</step>
           <octave>4</octave>
@@ -4129,7 +4127,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="48.9">
         <pitch>
           <step>B</step>
           <octave>4</octave>
@@ -4145,7 +4143,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="53.3">
         <pitch>
           <step>D</step>
           <octave>5</octave>
@@ -4161,7 +4159,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="60.0">
         <pitch>
           <step>G</step>
           <octave>5</octave>
@@ -4209,7 +4207,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="1" release="-29">
+      <note attack="1" release="-29" dynamics="53.3">
         <pitch>
           <step>E</step>
           <octave>5</octave>
@@ -4866,7 +4864,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="74" release="58">
+      <note attack="74" release="58" dynamics="72.2">
         <pitch>
           <step>C</step>
           <octave>5</octave>
@@ -4880,7 +4878,7 @@
           <technical><fingering placement="above">1</fingering></technical>
         </notations>
       </note>
-      <note attack="74" release="58">
+      <note attack="74" release="58" dynamics="81.1">
         <chord />
         <pitch>
           <step>C</step>
@@ -5245,7 +5243,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="80.0">
         <pitch>
           <step>C</step>
           <octave>6</octave>
@@ -5401,7 +5399,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="80.0">
         <pitch>
           <step>C</step>
           <octave>6</octave>
@@ -5457,7 +5455,7 @@
           <technical><fingering placement="above">5</fingering></technical>
         </notations>
       </note>
-      <note attack="7" release="-9">
+      <note attack="7" release="-9" dynamics="73.3">
         <pitch>
           <step>D</step>
           <octave>5</octave>
@@ -5471,7 +5469,7 @@
           <technical><fingering placement="above">1</fingering></technical>
         </notations>
       </note>
-      <note attack="7" release="-9">
+      <note attack="7" release="-9" dynamics="82.2">
         <chord />
         <pitch>
           <step>D</step>
@@ -5484,7 +5482,7 @@
           <technical><fingering placement="above">5</fingering></technical>
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="97.8">
         <pitch>
           <step>E</step>
           <octave>5</octave>
@@ -5497,7 +5495,7 @@
           <technical><fingering placement="above">1</fingering></technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="86.7">
         <chord />
         <pitch>
           <step>E</step>
@@ -5737,7 +5735,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="66.7">
         <pitch>
           <step>A</step>
           <octave>5</octave>
@@ -5848,7 +5846,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="75.6">
         <pitch>
           <step>A</step>
           <octave>5</octave>
@@ -6032,7 +6030,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="2" release="-24">
+      <note attack="2" release="-24" dynamics="97.8">
         <pitch>
           <step>C</step>
           <octave>6</octave>
@@ -6115,7 +6113,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="83" release="82">
+      <note attack="83" release="82" dynamics="113.3">
         <pitch>
           <step>F</step>
           <octave>6</octave>
@@ -6132,7 +6130,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="91" release="41">
+      <note attack="91" release="41" dynamics="100.0">
         <pitch>
           <step>E</step>
           <octave>6</octave>
@@ -6424,7 +6422,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="6" release="-33">
+      <note attack="6" release="-33" dynamics="108.9">
         <pitch>
           <step>A</step>
           <octave>6</octave>
@@ -6530,7 +6528,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="108.9">
         <pitch>
           <step>A</step>
           <octave>6</octave>
@@ -6625,7 +6623,7 @@
           <technical><fingering placement="above">5</fingering></technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="95.6">
         <pitch>
           <step>D</step>
           <octave>6</octave>
@@ -6644,7 +6642,7 @@
       </note>
     </measure>
     <measure number="69">
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="117.8">
         <pitch>
           <step>D</step>
           <octave>7</octave>
@@ -6661,7 +6659,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="95.6">
         <pitch>
           <step>D</step>
           <octave>6</octave>
@@ -6678,7 +6676,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="117.8">
         <pitch>
           <step>D</step>
           <octave>7</octave>
@@ -6695,7 +6693,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="95.6">
         <pitch>
           <step>D</step>
           <octave>6</octave>
@@ -6728,7 +6726,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="108.9">
         <pitch>
           <step>C</step>
           <octave>7</octave>
@@ -7169,7 +7167,7 @@
           <tied type="stop" />
         </notations>
       </note>
-      <note attack="0" release="-33">
+      <note attack="0" release="-33" dynamics="108.9">
         <pitch>
           <step>C</step>
           <octave>7</octave>
@@ -8034,7 +8032,7 @@
       </note>
     </measure>
     <measure number="83">
-      <note attack="429" release="951">
+      <note attack="429" release="1578">
         <pitch>
           <step>G</step>
           <octave>3</octave>
@@ -8048,7 +8046,7 @@
           <arpeggiate />
         </notations>
       </note>
-      <note attack="484" release="951">
+      <note attack="484" release="1578">
         <chord />
         <pitch>
           <step>C</step>
@@ -8063,7 +8061,7 @@
           <arpeggiate />
         </notations>
       </note>
-      <note attack="540" release="951">
+      <note attack="540" release="1578">
         <chord />
         <pitch>
           <step>E</step>
@@ -8918,7 +8916,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="6" release="17">
+      <note attack="6" release="17" dynamics="32.2">
         <pitch>
           <step>B</step>
           <octave>3</octave>
@@ -8933,7 +8931,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="26" release="49">
+      <note attack="26" release="49" dynamics="32.2">
         <pitch>
           <step>G</step>
           <octave>3</octave>
@@ -8948,7 +8946,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="58" release="94">
+      <note attack="58" release="94" dynamics="32.2">
         <pitch>
           <step>D</step>
           <octave>3</octave>
@@ -9813,7 +9811,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="5" release="10">
+      <note attack="5" release="10" dynamics="32.2">
         <pitch>
           <step>B</step>
           <octave>3</octave>
@@ -9828,7 +9826,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="18" release="33">
+      <note attack="18" release="33" dynamics="32.2">
         <pitch>
           <step>G</step>
           <octave>3</octave>
@@ -9843,7 +9841,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="42" release="65">
+      <note attack="42" release="65" dynamics="32.2">
         <pitch>
           <step>D</step>
           <octave>3</octave>
@@ -11700,7 +11698,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-9">
+      <note attack="0" release="-9" dynamics="40.0">
         <pitch>
           <step>D</step>
           <octave>3</octave>
@@ -11715,7 +11713,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="0" release="-2">
+      <note attack="0" release="-2" dynamics="38.9">
         <pitch>
           <step>G</step>
           <octave>3</octave>
@@ -11730,7 +11728,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="6" release="17">
+      <note attack="6" release="17" dynamics="36.7">
         <pitch>
           <step>B</step>
           <octave>3</octave>
@@ -11745,7 +11743,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="26" release="49">
+      <note attack="26" release="49" dynamics="34.4">
         <pitch>
           <step>G</step>
           <octave>3</octave>
@@ -11760,7 +11758,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="58" release="94">
+      <note attack="58" release="94" dynamics="33.3">
         <pitch>
           <step>D</step>
           <octave>3</octave>
@@ -12625,7 +12623,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="6" release="17">
+      <note attack="6" release="17" dynamics="32.2">
         <pitch>
           <step>B</step>
           <octave>3</octave>
@@ -12640,7 +12638,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="26" release="49">
+      <note attack="26" release="49" dynamics="32.2">
         <pitch>
           <step>G</step>
           <octave>3</octave>
@@ -12655,7 +12653,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="58" release="94">
+      <note attack="58" release="94" dynamics="32.2">
         <pitch>
           <step>D</step>
           <octave>3</octave>
@@ -16213,7 +16211,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="66" release="109">
+      <note attack="66" release="109" dynamics="44.4">
         <pitch>
           <step>F</step>
           <octave>3</octave>
@@ -17097,7 +17095,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="135" release="158">
+      <note attack="135" release="158" dynamics="32.2">
         <pitch>
           <step>C</step>
           <octave>4</octave>
@@ -17112,7 +17110,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="167" release="193">
+      <note attack="167" release="193" dynamics="32.2">
         <pitch>
           <step>G</step>
           <octave>3</octave>
@@ -17127,7 +17125,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="202" release="231">
+      <note attack="202" release="231" dynamics="24.4">
         <pitch>
           <step>D</step>
           <octave>3</octave>
@@ -17193,7 +17191,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="281" release="318">
+      <note attack="281" release="318" dynamics="24.4">
         <pitch>
           <step>D</step>
           <octave>3</octave>
@@ -17208,7 +17206,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="326" release="366">
+      <note attack="326" release="366" dynamics="24.4">
         <pitch>
           <step>G</step>
           <octave>3</octave>
@@ -17223,7 +17221,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="375" release="531">
+      <note attack="375" release="531" dynamics="24.4">
         <pitch>
           <step>D</step>
           <octave>3</octave>
@@ -17259,7 +17257,7 @@
       </forward>
     </measure>
     <measure number="83">
-      <note attack="540" release="951">
+      <note attack="540" release="1578">
         <pitch>
           <step>C</step>
           <octave>2</octave>
@@ -17274,7 +17272,7 @@
           </technical>
         </notations>
       </note>
-      <note attack="540" release="951">
+      <note attack="540" release="1578">
         <chord />
         <pitch>
           <step>C</step>

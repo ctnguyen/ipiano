@@ -3,6 +3,8 @@ from dataclasses import dataclass
 import os
 from pathlib import Path
 
+from .loudness import key
+
 SAMPLE_RATE = 44100
 CHORD = .03                 # seconds; notes of one hand this close are one chord
 
@@ -63,13 +65,13 @@ def velocity(event, events, melody_first):
     return 66 if event["p"] < 48 else 58
 
 
-def key_actions(events, pedal_intervals, melody_first=False):
+def key_actions(events, pedal_intervals, melody_first=False, strengths=None):
     """Timed (seconds, kind, pitch, velocity) actions, "off" before "on" at the same time.
 
     A key released while the pedal is down sounds until the pedal comes up, or until the
-    same key is struck again.
+    same key is struck again. The strengths written in the score win over the rule of the voice.
     """
-    actions, struck = [], {}
+    actions, struck, strengths = [], {}, strengths or {}
     for event in events:
         struck.setdefault(event["p"], []).append(event["t"])
     for event in events:
@@ -79,12 +81,13 @@ def key_actions(events, pedal_intervals, melody_first=False):
                 end = up
                 break
         again = min((t for t in struck[event["p"]] if t > event["t"]), default=end)
-        actions.append((event["t"], "on", event["p"], velocity(event, events, melody_first)))
+        strength = strengths.get(key(event)) or velocity(event, events, melody_first)
+        actions.append((event["t"], "on", event["p"], strength))
         actions.append((min(end, again), "off", event["p"], 0))
     return sorted(actions, key=lambda a: (a[0], a[1] == "on", a[2]))
 
 
-def render(events, duration, pedal_intervals, path, melody_first):
+def render(events, duration, pedal_intervals, path, melody_first, strengths=None):
     """Play the events on one SF2 piano; return stereo samples."""
     import numpy as np
     import tinysoundfont
@@ -100,7 +103,7 @@ def render(events, duration, pedal_intervals, path, melody_first):
             parts.append(np.frombuffer(bytes(synth.generate(to - position)), np.float32))
             position = to
 
-    for t, kind, pitch, strength in key_actions(events, pedal_intervals, melody_first):
+    for t, kind, pitch, strength in key_actions(events, pedal_intervals, melody_first, strengths):
         advance(round(t * SAMPLE_RATE))
         if kind == "on":
             synth.noteon(0, pitch, strength)
@@ -112,12 +115,13 @@ def render(events, duration, pedal_intervals, path, melody_first):
     return sound * (.9 / peak) if peak else sound
 
 
-def write_voice(name, events, duration, path, pedal_intervals=()):
+def write_voice(name, events, duration, path, pedal_intervals=(), strengths=None):
     voice = VOICES[name]
     if not voice.sampled:
         from .audio import write_audio
         write_audio(events, duration, path, pedal_intervals)
         return
     import soundfile as sf
-    sound = render(events, duration, pedal_intervals, find_voice(name), voice.melody_first)
+    sound = render(events, duration, pedal_intervals, find_voice(name), voice.melody_first,
+                   strengths if voice.melody_first else None)
     sf.write(path, sound, SAMPLE_RATE)

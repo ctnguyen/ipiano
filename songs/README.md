@@ -43,8 +43,16 @@ them from this file. A song is finished only when its file has:
    regenerated sheet must keep the same lines.
 5. **`attack` and `release` attributes** (in divisions) on every note whose performance timing
    differs from the notation. They move the note in the video and audio, not in the sheet.
-6. **Metadata** in `<identification><miscellaneous>`: `output-stem` (name of the generated files),
+6. **Dynamics**, recommended: the usual marks (*p*, *mf*, *ff*) and hairpins, which show on the sheet and
+   set the loudness of the video. For a single note that must differ from its passage, such as a soft
+   ornament, use the standard `dynamics` attribute of the note: a percentage of MIDI strength 90, so
+   `<note dynamics="50">` is played at 45. It does not show on the sheet.
+7. **Metadata** in `<identification><miscellaneous>`: `output-stem` (name of the generated files),
    the source links (`source-video` and similar), and any field the generator needs for this song.
+
+**Stay within standard MusicXML**, so that other programs can use the file. Anything that changes how
+the song looks or sounds is written with a standard element or attribute, never with a metadata field
+of our own when a standard way exists. Other programs show or play what they support and skip the rest.
 
 ## Methods
 

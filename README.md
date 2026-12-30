@@ -172,8 +172,11 @@ How a recorded voice plays a song (`tools/pianokit/generator/voices.py`):
 - A key released while the pedal is down keeps sounding until the pedal comes up, or until the same
   key is struck again.
 - "Melody louder" means: the top note of each right-hand chord is the strongest, other right-hand
-  notes are softer, and the left hand is softer still, with its low bass notes a little stronger. The
-  song file holds no loudness, so this is a rule, not the performer's own dynamics.
+  notes are softer, and the left hand is softer still, with its low bass notes a little stronger. This
+  is the rule for a song without dynamics.
+- A song with dynamics (*p*, *mf*, *ff*, hairpins) is played with them by the "melody louder" voice, and
+  a note with its own `dynamics` attribute is played at that loudness
+  ([how to write them](songs/README.md#what-the-musicxml-file-must-contain)).
 - To add a voice, add its line to `VOICES` in that file and its row to this table.
 
 ## Media files

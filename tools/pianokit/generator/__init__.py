@@ -29,6 +29,7 @@ def run(args):
         from .sheet import render_pdf
         render_pdf(args.song, targets["pdf"])
     if "video" in targets:
+        from .loudness import read_strengths
         from .voices import write_voice
         from .video import DEFAULT_STYLE, counter_times, frame_count, render_video
         style = DEFAULT_STYLE
@@ -36,7 +37,8 @@ def run(args):
         pedals = score.pedal_intervals(style.lead_in)
         with tempfile.TemporaryDirectory(dir=targets["video"].parent) as directory:
             audio_path = Path(directory) / "audio.wav"
-            write_voice(args.voice, events, frame_count(events, style) / style.fps, audio_path, pedals)
+            write_voice(args.voice, events, frame_count(events, style) / style.fps, audio_path, pedals,
+                        read_strengths(score, style.lead_in))
             render_video(events, counter_times(score), pedals, audio_path, targets["video"], style,
                          _guide(args, score, events, pedals, style))
     for path in targets.values():
