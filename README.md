@@ -268,7 +268,7 @@ Known gaps so far (details in the song READMEs):
   is room. Fingers run from 1 for the thumb to 5 for the little finger. Read any missing fingers
   in the PDF.
 - A pressed key lights in its hand's colour and shows both labels, with the finger on top and
-  the note name below.
+  the note name below. The free C keys carry a pale octave mark, from C1 to C8 (C4 is middle C).
 - The [guided panel](#the-guided-panel) shows the engraved system on the left and playback
   information on the right. The smaller engraving keeps its proportions and gives falling notes
   more room at the same speed. The keyboard stays in the same position.

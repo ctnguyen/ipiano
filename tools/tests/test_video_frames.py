@@ -19,11 +19,11 @@ class VideoFrameTests(unittest.TestCase):
 
     def test_frame_hashes(self):
         hashes = {
-            0: "079bfe911e9e3e2330aa1c0c92dc540f565b0aa52be61460b305025820e085ff",
-            100: "9429f2c00b80a5629d1a70cc273fed93de82d625f15ca6f0b06286f38c8e09af",
-            210: "2f7d88c1236fad89cde860fafcd9b66f9e1399a0bc20371e44b4bf0a10b48637",
-            250: "6bdd1555e62bc496f16fc8df23c1d9613bfb5e4cd437d0975b2e5956fc109927",
-            400: "9cada8ee13d4394c9d10c30743dca85c6129c78ef0f14c66195469b2de94f3d6",
+            0: "82f85fdb511841883309b2052bcc8bf3409f6fdfe5e9a44d706465a979145251",
+            100: "9fcda2717b4b83a247b30ed6158e4323470aea6a098de0136097a7b696ec0413",
+            210: "35ca8b4171082e4561f59f3bb51850442882b074fe033f4617df45984ef49254",
+            250: "f3130785e5309aef176241b7912e82b5eedf235f406b915dd13e3e4f486bdb44",
+            400: "53d569d31b03f7456cdee40c4fb4660ce268d9f5eac29603aae2b93070c6496b",
         }
         for index, expected in hashes.items():
             with self.subTest(index=index):
@@ -173,6 +173,20 @@ class VideoFrameTests(unittest.TestCase):
                 self.assertGreaterEqual(cols.min(), left)
                 self.assertLess(cols.max(), right)
 
+    def test_octave_marks_only_on_free_c_keys(self):
+        style = video.DEFAULT_STYLE
+        for pressed in ({}, {60: ("R", 1, "C"), 62: ("L", 2, "D")}):
+            with self.subTest(pressed=pressed):
+                marked = video.build_keyboard(pressed)
+                rows, cols = np.nonzero(np.any(
+                    marked != video.build_keyboard(pressed, replace(style, octave_mark=(0, 0, 0))),
+                    axis=2))
+                # Clear of the finger row and of the rows that the reader samples.
+                self.assertGreaterEqual(rows.min(), style.black_height + 32)
+                keys = {p for p, (x0, x1, black) in style.geometry.items()
+                        if not black and np.any((cols > x0) & (cols < x1))}
+                self.assertEqual(keys, set(range(24, 109, 12)) - set(pressed))
+
     def test_pressed_winner_and_sample_isolation(self):
         style = video.DEFAULT_STYLE
         old = dict(t=1.0, d=2.0, p=61, hand="R", f=1, name="D♭")
@@ -200,14 +214,14 @@ class VideoFrameTests(unittest.TestCase):
         song = read_score(Path(__file__).resolve().parents[2] / 'songs/nu_nhi_tinh/nu_nhi_tinh.musicxml')
         events = song.video_events()
         hashes = {
-            438: '52684060063c5f499b8baf95d15cf91ad149f79beb09fba06687fa075151987b',
-            828: '8574514f3fb3d4b17ed16974833011196a588bca139df8bfda63c520023a7405',
-            3100: '435a09717ad60a18a20ac0b4a82d3c37de3b0a1f0fb96de64c4fe375b126d16c',
-            5538: '80fb47f2928f4457fdeea3302841d760f9d72790aaab059723f9c03bab8d2e93',
-            6200: 'cb8d49c01602deebde20e4e8957910bb2ce867e6444099cf544b37d4f52e48ca',
-            6978: '5f5c1c35d685984a8abce8bfa70221c03c3d0a79bfbf1a26e744acd0dd5c0269',
-            9000: 'ff8e0d212aa440debaca98bb4433e5b26a43a6b48d73cdbdc936a905834b0765',
-            12400: '7a8dac2d24bb8f9db3685d16fe16f65f2367ec39d85badb895dadc5dca811d41',
+            438: 'ddb81e65ca6a50f221c4b98ee17e75ed6c72c83770a3eeaddb86a8b5ff4491d2',
+            828: '92ed59cd3d6bf1c0833b48e1377c2ab92e94f745649aa0be3573c888f6678f7c',
+            3100: '54365ef8b771352f6811c0688e531f58fb782628017402650bdef93a9e26e601',
+            5538: 'a31663decc2f7c97b16eee1f4d46ec8b5016ff0b90f28a5f0af28c4d8e960d60',
+            6200: '38ea405476668900922848d773ed579157a2007390f6d1809ace1e53015b272b',
+            6978: '0f75462da1d48245d0903e9ed97f29af79e08188d0aebf665f3de2f7ebc93321',
+            9000: '550cf1bbb0d3939b5a1585116675862f6b7d40e6e0500ed379db43e3da1436af',
+            12400: '1826d0b9361cfac44056a1f8a32a6a9cf0b51283c5da1ae4f596f6eca6cb4952',
         }
         for index, expected in hashes.items():
             with self.subTest(index=index):

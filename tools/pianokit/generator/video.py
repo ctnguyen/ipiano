@@ -31,6 +31,7 @@ class Style:
     low: int = 21
     high: int = 108
     title: str = ""
+    octave_mark: tuple = (150, 150, 150)
 
     @property
     def fall_height(self):
@@ -232,6 +233,13 @@ def build_keyboard(pressed, style=DEFAULT_STYLE, layout=None):
             continue
         if m in pressed:
             kb[:, x0:x1] = colors[pressed[m][0]]
+        elif m % 12 == 0:
+            # A pale octave mark; the pressed key shows its own labels instead.
+            glyph = name_glyph(style.font, f"C{m // 12 - 1}", 12)
+            h, w = glyph.shape
+            if 0 <= x0 and x1 <= style.width and w <= x1 - x0 - 2:
+                paste_mask(kb, glyph, (x0 + x1 - w) // 2 + 1, style.keyboard_height - 9 - h,
+                           style.octave_mark)
         kb[:, x1:x1 + 1] = 120
     kb[0:3, :] = 60
     for m, (x0, x1, blk) in style.geometry.items():
