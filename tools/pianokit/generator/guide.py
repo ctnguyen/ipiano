@@ -1,9 +1,11 @@
-"""Panel above the falling notes: position counter and pedal on top, then the running sheet."""
+"""Engraving, pedal lane and playback information above the falling notes."""
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from functools import cached_property, lru_cache
+from itertools import groupby
 from math import lcm
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -11,14 +13,16 @@ from PIL import Image, ImageDraw, ImageFont
 from .sheet import export_layout
 from .video import DEFAULT_STYLE, frame_count, render_frame
 
-BAR_HEIGHT = 52
-LANE_SECONDS = 3.0          # pedal look-ahead shown in the lane
-PANEL = (24, 24, 30)
+SHEET_WIDTH = 1240
+LEGACY_STATUS_HEIGHT = 52
+LANE_HEIGHT = 26
+LANE_RIGHT = SHEET_WIDTH - 14
+PANEL = (42, 43, 52)
 TEXT = (236, 236, 240)
-FAINT = (150, 150, 160)
-PEDAL_ON = (240, 155, 40)
-PEDAL_OFF = (62, 62, 72)
-CURSOR = np.array([150, 205, 245], np.float64) / 255
+FAINT = (150, 154, 168)
+PEDAL_ON = (255, 170, 60)
+PEDAL_OFF = (176, 180, 190)
+CURSOR = (150, 205, 245)
 
 
 class Position:
@@ -128,13 +132,20 @@ def page_number_box(ink, corner=150, gap=8):
 class Sheet:
     """Engraved systems scaled to the video width, with one column per notated position."""
 
-    def __init__(self, song, position, width):
+    def __init__(self, song, position, width, pedals, end, frame_duration):
         pages, columns = export_layout(song)
-        self.columns = columns
         self.systems = sorted({System(c.page, c.y, c.height) for c in columns},
                               key=lambda s: (s.page, s.y))
         step = float(position.step)         # the file rounds times to milliseconds
-        self.times = [position.time(round(c.seconds / position.spq / step) * step) for c in columns]
+        def time(column):
+            return position.time(round(column.seconds / position.spq / step) * step)
+
+        # The cursor and lane both use the last column at a duplicate time.
+        ordered = sorted(columns, key=time)
+        timed = [(t, list(group)[-1]) for t, group in groupby(ordered, key=time)]
+        self.times, self.columns = zip(*timed)
+        self.lane_height = LANE_HEIGHT if pedals else 0
+        self.end = max(end, self.times[-1])
         ink = [np.array(page.convert("L")) < 200 for page in pages]
         for number in range(1, len(pages)):
             box = page_number_box(ink[number])      # it could be taken for a measure number
@@ -144,7 +155,7 @@ class Sheet:
                 pages[number].paste("white", (side.start, rows.start - 2, side.stop, rows.stop + 2))
         used = np.flatnonzero(np.any([i.any(axis=0) for i in ink], axis=0))
         self.left, right = max(0, int(used[0]) - 30), int(used[-1]) + 30
-        self.scale = width / (right - self.left)
+        self.scale = SHEET_WIDTH / (right - self.left)
         crops = {}
         for number, page in enumerate(pages):
             systems = [s for s in self.systems if s.page == number]
@@ -153,101 +164,169 @@ class Sheet:
                                    [int(s.y + s.height) for s in systems])
             for system, (top, bottom) in zip(systems, bounds):
                 crops[system] = top, bottom, page
-        pad = 14
         tallest = max(bottom - top for top, bottom, _ in crops.values())
-        self.height = round(tallest * self.scale) + 2 * pad
-        self.height += (self.height + BAR_HEIGHT) % 2
+        legacy_scale = width / (right - self.left)
+        self.legacy_height = round(tallest * legacy_scale) + 28
+        self.legacy_height += self.legacy_height % 2
+        # Match the old canvas proportions at the new width. Only padding absorbs rounding.
+        self.height = 2 * round(self.legacy_height * SHEET_WIDTH / width / 2)
+        self.panel_height = self.height + self.lane_height
         self.strips = {}
-        for system, (top, bottom, page) in crops.items():
+        self.maps = {}
+        self.lift_tolerance = frame_duration / 2
+        self.down = self.column_pedal(pedals)
+        systems = (System(c.page, c.y, c.height) for c in self.columns)
+        for system, group in groupby(enumerate(systems), key=lambda pair: pair[1]):
+            indices = [i for i, _ in group]
+            times = [self.times[i] for i in indices]
+            xs = [self.column_x(self.columns[i], offset=19) for i in indices]
+            last = indices[-1] + 1
+            if last < len(self.times):
+                end = self.times[last]
+            else:
+                # Keep the final column's centre even when playback ends there.
+                end = max(self.end, times[-1] + frame_duration)
+            times.append(end)
+            xs.append(LANE_RIGHT)
+            self.maps[system] = times, xs
+            top, bottom, page = crops[system]
             strip = page.crop((self.left, top, right, bottom)).resize(
-                (width, max(1, round((bottom - top) * self.scale))), Image.LANCZOS)
-            canvas = Image.new("RGB", (width, self.height), "white")
-            offset = (self.height - strip.height) // 2
-            canvas.paste(strip, (0, offset))
-            self.strips[system] = np.asarray(canvas), offset - top * self.scale
+                (SHEET_WIDTH, max(1, round((bottom - top) * self.scale))),
+                Image.Resampling.LANCZOS)
+            canvas = Image.new("RGB", (SHEET_WIDTH, self.panel_height), "white")
+            canvas.paste(strip, (0, (self.height - strip.height) // 2))
+            if pedals:
+                self.draw_lane(canvas, system, pedals)
+            self.strips[system] = np.asarray(canvas)
         self._panel = lru_cache(maxsize=2)(self._draw)
 
-    def panel(self, now):
-        """The system being played, with the current column highlighted."""
-        return self._panel(bisect_right(self.times, now + 1e-9) - 1)
+    def column_x(self, column, offset=0):
+        return (column.x - self.left + offset) * self.scale
+
+    def lane_x(self, system, now):
+        times, xs = self.maps[system]
+        return float(np.interp(now, times, xs))
+
+    def draw_lane(self, canvas, system, pedals):
+        draw = ImageDraw.Draw(canvas)
+        times, xs = self.maps[system]
+        y0, y1 = self.height + 3, self.panel_height - 5
+        draw.rectangle((xs[0], y0, LANE_RIGHT, y1), fill=PEDAL_OFF)
+        for down, up in pedals:
+            if up <= times[0] or down >= times[-1]:
+                continue
+            left, right = (self.lane_x(system, t) for t in (down, up))
+            draw.rectangle((left, y0, max(left, right - 1), y1), fill=PEDAL_ON)
+
+    def column_pedal(self, pedals):
+        lifts, intervals = set(), []
+        for down, up in pedals:
+            i = bisect_right(self.times, up) - 1
+            if i >= 0 and up - self.times[i] <= 1e-6:
+                up = self.times[i]
+            elif i + 1 < len(self.times) and self.times[i + 1] - up <= self.lift_tolerance:
+                i += 1
+                up = self.times[i]
+            lifts.add(i)
+            intervals.append((down, up))
+        return tuple(i not in lifts and any(down < end <= up for down, up in intervals)
+                     for i, end in enumerate((*self.times[1:], self.end)))
+
+    def index(self, now):
+        return bisect_right(self.times, now + 1e-9) - 1
+
+    def panel(self, index):
+        return self._panel(index)
 
     def _draw(self, index):
         column = self.columns[max(index, 0)]
-        strip, shift = self.strips[System(column.page, column.y, column.height)]
-        if index < 0:
-            return strip
-        strip = strip.copy()
-        x = (column.x - self.left) * self.scale
-        x0, x1 = max(0, round(x - 5)), round(x + 38 * self.scale + 5)
-        y0 = max(0, round(column.y * self.scale + shift - 44))
-        y1 = round((column.y + column.height) * self.scale + shift + 44)
-        strip[y0:y1, x0:x1] = (strip[y0:y1, x0:x1] * CURSOR).astype(np.uint8)
-        return strip
+        system = System(column.page, column.y, column.height)
+        strip = self.strips[system]
+        if index >= 0:
+            colour = CURSOR
+            if self.lane_height:
+                colour = PEDAL_ON if self.down[index] else PEDAL_OFF
+            strip = strip.copy()
+            x0 = max(0, round(self.column_x(column) - 4))
+            x1 = min(SHEET_WIDTH, round(self.column_x(column, offset=38) + 4))
+            strip[8:self.height, x0:x1] = (strip[8:self.height, x0:x1]
+                                            * (np.array(colour) / 255)).astype(np.uint8)
+            if self.lane_height:
+                strip[self.height:self.height + 4, x0:x1 + 1] = colour
+        return strip, system
 
 
 class Guide:
-    """Compose the panel with the falling-note frame below it."""
+    """Compose the score panel with the falling-note frame below it."""
 
     def __init__(self, song, score, events, pedals=(), style=DEFAULT_STYLE):
-        self.style, self.events, self.pedals = style, events, pedals
+        self.events, self.pedals = events, tuple(pedals)
         self.position = Position(score, style.lead_in)
-        self.sheet = Sheet(song, self.position, style.width)
+        end = max((e["t"] + e["d"] for e in events), default=self.position.start)
+        end = max(end, self.position.time(float(score.length)))
+        self.sheet = Sheet(song, self.position, style.width, self.pedals, end, 1 / style.fps)
+        total = style.height + self.sheet.legacy_height + LEGACY_STATUS_HEIGHT
+        self.style = replace(style, height=total - self.sheet.panel_height)
         self.onsets = sorted(e["t"] for e in events)
         self.measures = len(score.measure_offsets)
 
     @cached_property
-    def font(self):
-        return ImageFont.truetype(self.style.font, 24)
+    def table_font(self):
+        return ImageFont.truetype(self.style.font, 28)
+
+    @cached_property
+    def pedal_fonts(self):
+        oblique = Path(self.style.font).with_name("DejaVuSans-Oblique.ttf")
+        regular = ImageFont.truetype(self.style.font, 24)
+        try:
+            up = ImageFont.truetype(str(oblique), 24)
+        except OSError:
+            up = regular
+        return regular, up
 
     @property
     def size(self):
-        return self.style.width, self.sheet.height + BAR_HEIGHT + self.style.height
+        return self.style.width, self.sheet.panel_height + self.style.height
 
     def status(self, now):
-        """Text fields of the counter: measure, position in the song, notes played."""
-        played = bisect_right(self.onsets, now)
+        """Values for Bar, Beat, Step, Note and Time."""
         place = self.position.at(now)
         if place is None:
-            measure = f"Bar –/{self.measures}"
-            step = f"Step –/{self.position.total}"
+            bar, beat, step = f"–/{self.measures}", "–", f"–/{self.position.total}"
         else:
             number, inner, steps, index = place
-            measure = f"Bar {number}/{self.measures} · {inner}/{steps}"
-            step = f"Step {index}/{self.position.total}"
-        return measure, step, f"Note {played}/{len(self.onsets)}"
+            bar, beat, step = f"{number}/{self.measures}", f"{inner}/{steps}", f"{index}/{self.position.total}"
+        played = bisect_right(self.onsets, now)
+        cs = round(now * 100)
+        return bar, beat, step, f"{played}/{len(self.onsets)}", f"{cs // 6000:02d}:{cs // 100 % 60:02d}.{cs % 100:02d}"
 
-    def bar(self, now):
-        width = self.style.width
-        image = Image.new("RGB", (width, BAR_HEIGHT), PANEL)
+    def panel(self, now):
+        sheet = self.sheet
+        index = sheet.index(now)
+        strip, system = sheet.panel(index)
+        image = Image.new("RGB", (self.style.width, sheet.panel_height), PANEL)
+        image.paste(Image.fromarray(strip), (0, 0))
         draw = ImageDraw.Draw(image)
-        for x, text in zip((16, 250, 510), self.status(now)):
-            draw.text((x, 11), text, font=self.font, fill=TEXT)
-        if not self.pedals:
-            return np.asarray(image)
-        down = any(a <= now < b for a, b in self.pedals)
-        draw.rounded_rectangle((760, 6, 1000, BAR_HEIGHT - 7), 8, fill=PEDAL_ON if down else PEDAL_OFF)
-        draw.text((880, BAR_HEIGHT // 2), "PEDAL: DOWN" if down else "PEDAL: UP", font=self.font,
-                  anchor="mm", fill=(20, 20, 20) if down else TEXT)
-        # Lane: what the foot does in the next seconds, moving left to the marker.
-        x0, x1 = 1024, width - 16
-        scale = (x1 - x0) / LANE_SECONDS
-        draw.rectangle((x0, 16, x1, BAR_HEIGHT - 17), fill=(40, 40, 48))
-        for a, b in self.pedals:
-            if b <= now or a >= now + LANE_SECONDS:
-                continue
-            left = x0 + (a - now) * scale
-            right = min(x1, x0 + (b - now) * scale - 4)
-            if right >= max(x0, left):
-                draw.rectangle((max(x0, left), 16, right, BAR_HEIGHT - 17),
-                           fill=PEDAL_ON)
-            if left >= x0:
-                draw.rectangle((left, 8, left + 3, BAR_HEIGHT - 9), fill=TEXT)
-        draw.rectangle((x0 - 3, 6, x0, BAR_HEIGHT - 7), fill=(230, 90, 85))
+        last = sheet.panel_height - 4
+        if self.pedals:
+            down = sheet.down[index] if index >= 0 else any(a <= now < b for a, b in self.pedals)
+            regular, oblique = self.pedal_fonts
+            draw.text((14, last), "DOWN" if down else "UP", font=regular if down else oblique,
+                      fill=PEDAL_ON if down else PEDAL_OFF, anchor="ls")
+            if index >= 0:
+                x = sheet.lane_x(system, now)
+                draw.rectangle((x - 1, sheet.height, x + 2, last + 2), fill=(200, 40, 40))
+        font = self.table_font
+        first = 14 - font.getbbox("H", anchor="ls")[1]
+        spacing = (last - first) / 5
+        for row, (label, value) in enumerate(zip(("Bar", "Beat", "Step", "Note", "Time"), self.status(now))):
+            y = last - (4 - row) * spacing
+            draw.text((SHEET_WIDTH + 28, y), label, font=font, fill=FAINT, anchor="ls")
+            draw.text((self.style.width - 28, y), value, font=font, fill=TEXT, anchor="rs")
         return np.asarray(image)
 
     def frame(self, index):
-        now = index / self.style.fps
-        return np.concatenate([self.bar(now), self.sheet.panel(now),
+        return np.concatenate([self.panel(index / self.style.fps),
                                render_frame(self.events, index, style=self.style, legend=False)])
 
     def __len__(self):

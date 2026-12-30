@@ -13,7 +13,7 @@ from pianokit.cli import main
 from pianokit.external import find_program, ProgramNotFound
 from pianokit.generator import video
 from pianokit.score import read_score
-from pianokit.utilities.media import layout_version
+from pianokit.utilities.media import video_info, video_layout
 
 ROOT = Path(__file__).resolve().parents[2]  # repository root (songs/, output/)
 TESTS = Path(__file__).resolve().parent
@@ -102,7 +102,10 @@ class FixtureRoundTrip(RoundTripChecks, unittest.TestCase):
         events, _, _, _, _, style, guide = render.call_args.args
         self.assertEqual(events, read_score(source).video_events(style.lead_in))
         self.assertIs(guide.events, events)
-        self.assertEqual(layout_version(render.call_args.args[4]), 2)
+        path = render.call_args.args[4]
+        self.assertGreater(guide.style.fall_height, style.fall_height)
+        self.assertEqual(video_layout(path), (2, guide.style.fall_height))
+        self.assertEqual(video_info(path), (*guide.size, style.fps))
 
     def test_missing_program_skip(self):
         with patch.dict(os.environ, {"PATH": "/missing"}, clear=True):

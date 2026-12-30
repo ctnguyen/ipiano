@@ -35,6 +35,10 @@ class Style:
         return self.height - self.keyboard_height
 
     @property
+    def hit_top(self):
+        return self.fall_height - 3
+
+    @property
     def lookahead(self):
         return self.fall_height / (238 * self.width / 1920)
 
@@ -160,7 +164,7 @@ def intersects(a, b):
 
 
 def draw_bar_names(canvas, bars, style):
-    hit_top = style.fall_height - 3
+    hit_top = style.hit_top
     speed = style.fall_height / style.lookahead
     digit_height = style.glyphs[1].shape[0]
     for i, (body, _, name, start, _) in enumerate(bars):
@@ -233,6 +237,7 @@ def render_frame(events, frame_index, measure_times=(), pedal_intervals=(), styl
     """Return an RGB uint8 frame from canonical, time-sorted events."""
     now = frame_index / style.fps
     fall = style.fall_height
+    hit_top = style.hit_top
     look = style.lookahead
     speed = fall / look
     canvas = np.tile(np.array(style.background, dtype=np.uint8), (fall, style.width, 1))
@@ -279,10 +284,10 @@ def render_frame(events, frame_index, measure_times=(), pedal_intervals=(), styl
                 digit = (x + l, y + t, x + r, y + b)
         bars.append(((x0 + 2, yt, x1 - 2, yb), digit,
                      name if digit and d * speed >= 44 - 1e-9
-                     and (yt > 0 and yb <= fall - 3 or min(yb, fall - 3) - yt >= 44)
+                     and (yt > 0 and yb <= hit_top or min(yb, hit_top) - yt >= 44)
                      else None, t0, t0 + d))
     draw_bar_names(canvas, bars, style)
-    canvas[fall - 3:fall, :] = (154, 96, 94)
+    canvas[hit_top:fall, :] = (154, 96, 94)
     img = Image.fromarray(np.concatenate([canvas, build_keyboard(pressed, style)], axis=0))
     draw = ImageDraw.Draw(img)
     music_time = now - style.lead_in
@@ -343,6 +348,9 @@ def render_video(events, measure_times, pedal_intervals, audio_path, out_path, s
     With a guide, its panel (counter, pedal, sheet) is drawn above every falling-note frame.
     """
     width, height = guide.size if guide else (style.width, style.height)
+    comment = "pianokit-layout=2"
+    if guide:
+        comment += f";field-height={guide.style.fall_height}"
     ffmpeg = find_program("ffmpeg")
     out_path = Path(out_path)
     frames = frame_count(events, style)
@@ -369,5 +377,5 @@ def render_video(events, measure_times, pedal_intervals, audio_path, out_path, s
                 proc.kill()
                 raise
         subprocess.run([ffmpeg, "-v", "error", "-n", "-i", str(encoded),
-                        "-c", "copy", "-metadata", "comment=pianokit-layout=2",
+                        "-c", "copy", "-metadata", f"comment={comment}",
                         "-movflags", "+faststart", str(out_path)], check=True, timeout=120)

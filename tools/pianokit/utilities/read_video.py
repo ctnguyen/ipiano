@@ -1,6 +1,7 @@
 """Read falling-note bars and constrain their performance times."""
 import collections
 from bisect import bisect_left, bisect_right
+from dataclasses import replace
 from functools import lru_cache
 
 import numpy as np
@@ -9,8 +10,7 @@ from ..generator.video import CURRENT_LAYOUT, DEFAULT_STYLE, LEGACY_LAYOUT, buil
 from .media import iter_frames
 
 STYLE = DEFAULT_STYLE
-W, H, FH = STYLE.width, STYLE.height, STYLE.fall_height
-LOOK, FPS = STYLE.lookahead, STYLE.fps
+W, H, FPS = STYLE.width, STYLE.height, STYLE.fps
 GEO = STYLE.geometry
 KEYS = sorted(GEO)
 CX = {m: (GEO[m][0] + GEO[m][1]) // 2 for m in KEYS}
@@ -23,7 +23,6 @@ NOTE_COL = {(False, 'R'): RH, (False, 'L'): LH,
             (True, 'L'): (LH * 0.72).astype(np.uint8).astype(int)}
 # luma thresholds bg/border/interior per key family (white, black)
 THR = {False: (45.0, 110.0), True: (34.0, 78.0)}
-HIT_TOP = FH - 3            # rows 441..443 are the hit line
 
 
 def frame_time(fi):
@@ -65,21 +64,20 @@ def key_templates(layout):
             for f in range(1, 6):
                 kb = build_keyboard({m: (hand, f)}, layout=layout)
                 out[(m, hand, f)] = kb[by:by + gh, bx:bx + gw].astype(np.float64)
-        out[m] = (bx, by + FH, gw, gh)
+        out[m] = (bx, by, gw, gh)
     return out
 
 
-
 # ---------------------------------------------------------------- per-frame extraction
-def classify_column(lum, blk):
-    """lum: (FH,) luma at a key centre (median of 3 columns). -> array of 'B','E','I'."""
+def classify_column(geometry, lum, blk):
+    """Classify the median luma at a key centre as background, edge, interior or hit line."""
     lo, hi = THR[blk]
     cls = np.where(lum < lo, 'B', np.where(lum < hi, 'E', 'I'))
-    cls[HIT_TOP:] = 'H'
+    cls[geometry.hit_top:] = 'H'
     return cls
 
 
-def parse_runs(cls, glyph=None, *, digit_at_top=False):
+def parse_runs(geometry, cls, glyph=None, *, digit_at_top=False):
     """Split a classified column into bar pieces.
 
     Each piece: dict(top=row, top_kind, bot=row of bottom border, bot_kind, rows=(a, b)).
@@ -89,7 +87,7 @@ def parse_runs(cls, glyph=None, *, digit_at_top=False):
               'unknown'.
     """
     pieces = []
-    n = HIT_TOP
+    n = geometry.hit_top
     i = 0
     while i < n:
         if cls[i] == 'B':
@@ -176,12 +174,12 @@ def piece_hand(rgb_col, piece, blk):
     return h, dists[h]
 
 
-def note_finger(frame, m, cy, hand):
+def note_finger(geometry, frame, m, cy, hand):
     """Best digit for a bar glyph centered at cy; returns (finger, margin)."""
     x0, x1, blk = GEO[m]
     gx, gy = _glyph_box((x0 + x1) / 2, cy, STYLE.glyphs[1])
     gh, gw = STYLE.glyphs[1].shape
-    if gx < 0 or gy < 0 or gx + gw > W or gy + gh > FH - 3:
+    if gx < 0 or gy < 0 or gx + gw > W or gy + gh > geometry.hit_top:
         return None, 0.0
     crop = frame[gy:gy + gh, gx:gx + gw].astype(np.float64)
     mask = NOTE_MASK.copy()
@@ -196,12 +194,12 @@ def note_finger(frame, m, cy, hand):
     return order[0], errs[order[1]] - errs[order[0]]
 
 
-def glyph_test(frame, m, cy, hand, *, aligned=False):
+def glyph_test(geometry, frame, m, cy, hand, *, aligned=False):
     """'yes' if a digit glyph is centered at cy, 'no' if the bar is plain there, 'n/a' if unclear."""
     x0, x1, blk = GEO[m]
     gx, gy = _glyph_box((x0 + x1) / 2, cy, STYLE.glyphs[1])
     gh, gw = STYLE.glyphs[1].shape
-    if hand is None or gx < 0 or gy < 0 or gx + gw > W or gy + gh > FH - 3:
+    if hand is None or gx < 0 or gy < 0 or gx + gw > W or gy + gh > geometry.hit_top:
         return 'n/a'
     crop = frame[gy:gy + gh, gx:gx + gw].astype(np.float64)
     cols = np.arange(gx, gx + gw)
@@ -214,7 +212,7 @@ def glyph_test(frame, m, cy, hand, *, aligned=False):
             # to this border. Its own center must fit better.
             for delta in (-4, -3, -2, -1, 1, 2, 3, 4):
                 row = gy + delta
-                if 0 <= row and row + gh <= HIT_TOP:
+                if 0 <= row and row + gh <= geometry.hit_top:
                     shifted = frame[row:row + gh, gx:gx + gw].astype(np.float64)
                     if any(float((((shifted - t) ** 2).sum(2))[mask].mean()) < best
                            for t in NOTE_TPL[(blk, hand)].values()):
@@ -225,12 +223,13 @@ def glyph_test(frame, m, cy, hand, *, aligned=False):
     return 'n/a'
 
 
-def glyph_bottom(frame, m, top, hand):
-    """For a bar whose bottom is hidden in the hit line: the yb (442..444) whose digit position fits."""
+def glyph_bottom(geometry, frame, m, top, hand):
+    """Infer a foot hidden in the hit line from the legacy digit position."""
+    fall = geometry.fall_height
     x0, x1, blk = GEO[m]
     gh, gw = STYLE.glyphs[1].shape
     res = []
-    for yb in (FH - 2, FH - 1, FH):
+    for yb in (fall - 2, fall - 1, fall):
         if yb - top < 26:
             continue
         gx, gy = _glyph_box((x0 + x1) / 2, LEGACY_LAYOUT.bar_row(top, yb), STYLE.glyphs[1])
@@ -249,18 +248,19 @@ def glyph_bottom(frame, m, top, hand):
     return best[1], best[2]
 
 
-def keyboard_state(frame, layout):
+def keyboard_state(geometry, frame, layout):
     """{m: (hand, finger, margin)} for pressed keys."""
+    frame = frame[geometry.fall_height:]
     tpl = key_templates(layout)
     out = {}
     unp_w = np.array([245, 245, 245]); unp_b = np.array([25, 25, 28])
     for m in KEYS:
         x0, x1, blk = GEO[m]
         if blk:
-            patch = frame[FH + 10:FH + 40, x0 + 3:x1 - 3]
+            patch = frame[10:40, x0 + 3:x1 - 3]
             cands = {'U': unp_b, 'R': np.rint(RH * 0.72), 'L': np.rint(LH * 0.72)}
         else:
-            patch = frame[FH + 100:FH + 108, x0 + 4:x1 - 4]
+            patch = frame[100:108, x0 + 4:x1 - 4]
             cands = {'U': unp_w, 'R': RH, 'L': LH}
         c = np.median(patch.reshape(-1, 3), axis=0)
         st = min(cands, key=lambda k: np.abs(c - cands[k]).sum())
@@ -274,9 +274,10 @@ def keyboard_state(frame, layout):
     return out
 
 
-def extract(frame, fi, layout):
+def extract(geometry, frame, fi, layout):
     """All observations of one decoded RGB frame."""
-    strip = frame[:FH, COLS].astype(np.float32)           # FH x (3*88) x 3
+    fall = geometry.fall_height
+    strip = frame[:fall, COLS].astype(np.float32)
     lum = strip @ LUMA
     obs = []
     for k, m in enumerate(KEYS):
@@ -284,7 +285,7 @@ def extract(frame, fi, layout):
         col_l = np.median(lum[:, 3 * k:3 * k + 3], axis=1)
         if CX[m] < 150:
             col_l[:80] = 0          # counter and legend text
-        cls = classify_column(col_l, blk)
+        cls = classify_column(geometry, col_l, blk)
         if not (cls == 'E').any() and not (cls == 'I').any():
             continue
         rgb_col = strip[:, 3 * k + 1]
@@ -293,72 +294,71 @@ def extract(frame, fi, layout):
             if layout.bar_top:
                 # A digit below a single border supports a later bar's top.
                 stop = j + 1
-                while stop < HIT_TOP and cls[stop] == 'I':
+                while stop < geometry.hit_top and cls[stop] == 'I':
                     stop += 1
                 if stop - j < 26:
                     return 'n/a'
                 hand, _ = piece_hand(rgb_col, dict(a=j, b=stop - 1), blk)
-                evidence = glyph_test(frame, m, layout.bar_row(j, stop), hand, aligned=True)
+                evidence = glyph_test(geometry, frame, m, layout.bar_row(j, stop), hand, aligned=True)
                 return {'yes': 'no', 'no': 'yes', 'n/a': 'n/a'}[evidence]
             hand, _ = piece_hand(rgb_col, dict(a=a, b=j), blk)
-            return glyph_test(frame, m, layout.bar_row(a, j + 1), hand)
-        for pc in parse_runs(cls, gfn, digit_at_top=layout.bar_top):
+            return glyph_test(geometry, frame, m, layout.bar_row(a, j + 1), hand)
+        for pc in parse_runs(geometry, cls, gfn, digit_at_top=layout.bar_top):
             hand, hd = piece_hand(rgb_col, pc, blk)
             pc.update(fi=fi, m=m, hand=hand, hand_dist=hd)
             if layout.bar_top and pc['bot_kind'] == 'hit' and not pc.get('residual'):
                 pc['foot_hidden'] = True
             if not layout.bar_top and pc['bot_kind'] == 'hit' and pc['top_kind'] in ('edge', 'clip') and hand and not pc.get('residual'):
-                gb = glyph_bottom(frame, m, pc['top'], hand)
+                gb = glyph_bottom(geometry, frame, m, pc['top'], hand)
                 if gb:
                     pc['glyph_yb'], pc['glyph_f'] = gb
             if pc['bot_kind'] == 'edge' and pc['top_kind'] in ('edge', 'clip') and hand:
                 yb = pc['bot'] + 1
                 if yb - pc['top'] >= 26:
                     pc['finger'], pc['finger_margin'] = note_finger(
-                        frame, m, layout.bar_row(pc['top'], yb), hand)
+                        geometry, frame, m, layout.bar_row(pc['top'], yb), hand)
             obs.append(pc)
-    return obs, keyboard_state(frame, layout)
+    return obs, keyboard_state(geometry, frame, layout)
 
 
-def read_frames(frames_iter, layout):
+def read_frames(geometry, frames_iter, layout):
     pieces, keyb = [], {}
     for fi, fr in frames_iter:
-        obs, kb = extract(fr, fi, layout)
+        obs, kb = extract(geometry, fr, fi, layout)
         pieces.extend(obs)
         keyb[fi] = kb
     return pieces, keyb
 
 
 # ---------------------------------------------------------------- exact predicates
-def v_of(t, now):
-    return FH * (1 - (t - now) / LOOK)
+def v_of(geometry, t, now):
+    return geometry.fall_height * (1 - (t - now) / geometry.lookahead)
 
 
-def yb_of(t0, now):
-    return int(min(FH, v_of(t0, now)))
+def yb_of(geometry, t0, now):
+    return int(min(geometry.fall_height, v_of(geometry, t0, now)))
 
 
-def yt_of(e, now):
-    return int(max(0, v_of(e, now)))
+def yt_of(geometry, e, now):
+    return int(max(0, v_of(geometry, e, now)))
 
 
-def approx_onset(fi, yb):
-    now = frame_time(fi)
-    return now + LOOK * (1 - (yb + 1) / FH), now + LOOK * (1 - yb / FH)
+def approx_onset(geometry, fi, yb):
+    return edge_time(geometry, fi, yb + 0.5), edge_time(geometry, fi, yb - 0.5)
 
 
 # ---------------------------------------------------------------- note building
-def edge_time(fi, j):
-    return frame_time(fi) + LOOK * (1 - (j + 0.5) / FH)
+def edge_time(geometry, fi, j):
+    return frame_time(fi) + geometry.lookahead * (1 - (j + 0.5) / geometry.fall_height)
 
 
-def resolve_polarity(pieces, tol=0.004):
+def resolve_polarity(geometry, pieces, tol=0.004):
     """Decide ambiguous single border rows by the decisions taken for the same edge in other frames."""
     dec = collections.defaultdict(list)
     for pc in pieces:
         if 'decided' in pc:
             kind, j = pc['decided']
-            dec[pc['m']].append((edge_time(pc['fi'], j), kind))
+            dec[pc['m']].append((edge_time(geometry, pc['fi'], j), kind))
     for v in dec.values():
         v.sort()
     stats = collections.Counter()
@@ -366,7 +366,7 @@ def resolve_polarity(pieces, tol=0.004):
         if 'ambig' not in pc:
             continue
         j = pc['ambig']
-        tau = edge_time(pc['fi'], j)
+        tau = edge_time(geometry, pc['fi'], j)
         near = [k for t, k in dec.get(pc['m'], []) if abs(t - tau) < tol]
         c = collections.Counter(near)
         if c and c['top'] > c['bottom']:
@@ -386,7 +386,7 @@ def resolve_polarity(pieces, tol=0.004):
     return stats
 
 
-def resolve_top_layout(pieces, keyb, tol=0.004):
+def resolve_top_layout(geometry, pieces, keyb, tol=0.004):
     """Resolve moving single borders before allowing them to seed attacks."""
     edges = collections.defaultdict(list)
     transitions = collections.defaultdict(list)
@@ -394,12 +394,12 @@ def resolve_top_layout(pieces, keyb, tol=0.004):
     for pc in pieces:
         m, fi = pc['m'], pc['fi']
         if pc['top_kind'] == 'edge':
-            edges[m].append((edge_time(fi, pc['top']), 'top'))
+            edges[m].append((edge_time(geometry, fi, pc['top']), 'top'))
         if 'ambig' in pc:
             if pc['probe']:
-                probes[m].append((edge_time(fi, pc['ambig']), pc['probe']))
+                probes[m].append((edge_time(geometry, fi, pc['ambig']), pc['probe']))
         elif pc['bot_kind'] == 'edge':
-            edges[m].append((edge_time(fi, pc['bot']), 'bottom'))
+            edges[m].append((edge_time(geometry, fi, pc['bot']), 'bottom'))
     seen = collections.defaultdict(set)
     previous = {}
     for fi, keys in sorted(keyb.items()):
@@ -432,12 +432,12 @@ def resolve_top_layout(pieces, keyb, tol=0.004):
         if 'ambig' not in pc:
             continue
         m, fi, j = pc['m'], pc['fi'], pc['ambig']
-        tau = edge_time(fi, j)
+        tau = edge_time(geometry, fi, j)
         clean = set(nearby(edges[m], tau - tol, tau + tol))
         # A foot's painted border is one row above its integer bottom.
         key = {kind for kind, row in (('top', j), ('bottom', j + 1))
-               if kind in nearby(transitions[m], edge_time(fi, row) - tol,
-                                 edge_time(fi, row) + 1 / FPS + tol)}
+               if kind in nearby(transitions[m], edge_time(geometry, fi, row) - tol,
+                                 edge_time(geometry, fi, row) + 1 / FPS + tol)}
         votes = collections.Counter(nearby(probes[m], tau - tol, tau + tol))
         # A key can switch to an already sounding note whose first press
         # was obscured. Repeated aligned digits identify the covering top.
@@ -464,19 +464,22 @@ def resolve_top_layout(pieces, keyb, tol=0.004):
         del pc['ambig']
 
 
-def build_notes(pieces, keyb, tol=0.012, *, layout=LEGACY_LAYOUT):
+def build_notes(pieces, keyb, tol=0.012, *, layout=LEGACY_LAYOUT, geometry=STYLE):
+    fall = geometry.fall_height
+    last_bar_row = geometry.hit_top - 1
     if layout.bar_top:
-        resolve_top_layout(pieces, keyb)
+        resolve_top_layout(geometry, pieces, keyb)
     else:
-        resolve_polarity(pieces)
+        resolve_polarity(geometry, pieces)
     by_m = collections.defaultdict(list)
     for pc in pieces:
         by_m[pc['m']].append(pc)
     notes = []
     for m, pcs in sorted(by_m.items()):
         # onset estimates from exact bottoms
-        bots = [pc for pc in pcs if pc['bot_kind'] == 'edge' and pc['bot'] + 1 <= FH - 4]
-        est = sorted(((sum(approx_onset(pc['fi'], pc['bot'] + 1)) / 2, pc) for pc in bots), key=lambda x: x[0])
+        bots = [pc for pc in pcs if pc['bot_kind'] == 'edge' and pc['bot'] + 1 <= last_bar_row]
+        est = sorted(((sum(approx_onset(geometry, pc['fi'], pc['bot'] + 1)) / 2, pc)
+                      for pc in bots), key=lambda x: x[0])
         clusters = []
         for t, pc in est:
             if clusters and t - clusters[-1]['t_est'][-1] < tol:
@@ -494,21 +497,19 @@ def build_notes(pieces, keyb, tol=0.012, *, layout=LEGACY_LAYOUT):
         ends = []
         for pc in n['pcs']:
             if pc['top_kind'] == 'edge':
-                now = frame_time(pc['fi'])
-                ends.append(now + LOOK * (1 - (pc['top'] + 0.5) / FH))
+                ends.append(edge_time(geometry, pc['fi'], pc['top']))
         n['e_est'] = float(np.median(ends)) if ends else None
         n['extra'] = []
         hv = collections.Counter(pc['hand'] for pc in n['pcs'] if pc['hand'])
         n['hand'] = hv.most_common(1)[0][0] if hv else None
     for m, pcs in by_m.items():
         for pc in pcs:
-            if pc['bot_kind'] != 'edge' or pc['bot'] + 1 > FH - 4:
+            if pc['bot_kind'] != 'edge' or pc['bot'] + 1 > last_bar_row:
                 if pc['top_kind'] != 'edge':
                     continue
-                now = frame_time(pc['fi'])
-                e = now + LOOK * (1 - (pc['top'] + 0.5) / FH)
+                e = edge_time(geometry, pc['fi'], pc['top'])
                 # the note's bottom lies below the piece: onset no later than the piece's lowest row
-                t_max = edge_time(pc['fi'], pc['b']) + 0.01
+                t_max = edge_time(geometry, pc['fi'], pc['b']) + 0.01
                 same = [n for n in by_note_m.get(m, []) if n['hand'] == pc['hand'] and n['t_est'] <= t_max]
                 cands = [n for n in same if n['e_est'] is not None and abs(n['e_est'] - e) < tol]
                 if not cands:
@@ -516,62 +517,62 @@ def build_notes(pieces, keyb, tol=0.012, *, layout=LEGACY_LAYOUT):
                     cands = cands[-1:] if cands else []
                 if len(cands) == 1:
                     cands[0]['extra'].append(pc)
-    row440 = collections.defaultdict(list)
+    above_hit = collections.defaultdict(list)
     for pc in pieces:
-        if pc['b'] == FH - 4:
-            row440[(pc['fi'], pc['m'])].append(pc)
+        if pc['b'] == last_bar_row:
+            above_hit[(pc['fi'], pc['m'])].append(pc)
     for n in notes:
         n['glyph_bots'] = []
     for pc in pieces:
         if 'glyph_yb' in pc:
-            t = frame_time(pc['fi']) + LOOK * (1 - (pc['glyph_yb'] - 0.5) / FH)
-            if pc['glyph_yb'] == FH:
+            t = edge_time(geometry, pc['fi'], pc['glyph_yb'] - 1)
+            if pc['glyph_yb'] == fall:
                 t = frame_time(pc['fi'])
             c = [n for n in by_note_m.get(pc['m'], []) if n['hand'] == pc['hand'] and
-                 (abs(n['t_est'] - t) < tol or (pc['glyph_yb'] == FH and t - 0.06 < n['t_est'] <= t + tol))]
+                 (abs(n['t_est'] - t) < tol or (pc['glyph_yb'] == fall and t - 0.06 < n['t_est'] <= t + tol))]
             if len(c) == 1:
                 c[0]['glyph_bots'].append(pc)
     # pieces with a covered top and a bottom in the hit line: the sounding note on that key
     for n in notes:
         n['hidden_hit'] = []
     for pc in pieces:
-        if pc['top_kind'] == 'hidden' and pc['bot_kind'] == 'hit' and not pc.get('ambig_low') and pc['a'] - 1 < FH - 6:
+        if pc['top_kind'] == 'hidden' and pc['bot_kind'] == 'hit' and not pc.get('ambig_low') and pc['a'] - 1 < geometry.hit_top - 3:
             now = frame_time(pc['fi'])
-            tau = edge_time(pc['fi'], pc['a'])
+            tau = edge_time(geometry, pc['fi'], pc['a'])
             c = [n for n in by_note_m.get(pc['m'], []) if n['hand'] == pc['hand'] and n['t_est'] <= now + 0.02
                  and (n['e_est'] is None or n['e_est'] >= tau - 0.01)]
             if c:
                 c[-1]['hidden_hit'].append(pc)
     for n in notes:
-        finish_note(n, keyb, by_note_m[n['p']] if layout.bar_top else ())
-    # Require corroboration across frames. A short exposed fragment can be
-    # genuine even when most of its bar is hidden by another note.
-    retained = []
+        finish_note(geometry, n, keyb, by_note_m[n['p']] if layout.bar_top else ())
+    def corroborated(note, onset):
+        frames = {pc['fi'] for pc in note['pcs'] if onset is not None
+                  and yb_of(geometry, onset, frame_time(pc['fi'])) == pc['bot'] + 1}
+        if len(frames) >= 2:
+            return True
+        # A lone moving edge needs an independent press.
+        fi = int(np.ceil(note['t_est'] * FPS))
+        pressed = keyb.get(fi, {}).get(note['p'])
+        return (pressed is not None and pressed[0] == note['hand'] and pressed[2] > 200
+                and not any(other is not note and other['t_est'] <= fi / FPS + tol
+                            and (other['e_est'] is None or other['e_est'] >= fi / FPS - tol)
+                            for other in by_note_m[note['p']]))
+
+    if geometry.fall_height > STYLE.fall_height:
+        candidates = collections.defaultdict(list)
+        for n in notes:
+            fallback = n['onset_touch'][1][0] if 'onset_touch' in n else None
+            if corroborated(n, n['t_lo']) or (fallback and corroborated(n, fallback[0])):
+                candidates[n['p']].append(n.copy())
+        for n in notes:
+            resolve_onset_touch(n, candidates[n['p']])
+
+    notes = [n for n in notes if n.get('unresolved_touch') or corroborated(n, n['t_lo'])]
     for n in notes:
-        # A stationary overlay can produce many nearby onset estimates
-        # without following the falling-bar trajectory.
-        frames = {pc['fi'] for pc in n['pcs'] if n['t_lo'] is not None
-                  and yb_of(n['t_lo'], frame_time(pc['fi'])) == pc['bot'] + 1}
-        if len(frames) < 2:
-            # A lone bar edge still has evidence if an independently observed
-            # key press at its predicted onset cannot belong to another bar.
-            onset_frame = int(np.ceil(n['t_est'] * FPS))
-            pressed = keyb.get(onset_frame, {}).get(n['p'])
-            competing = any(
-                other is not n and other['p'] == n['p']
-                and other['t_est'] <= onset_frame / FPS + tol
-                and (other['e_est'] is None or other['e_est'] >= onset_frame / FPS - tol)
-                for other in notes
-            )
-            if competing or pressed is None or pressed[0] != n['hand'] or pressed[2] <= 200:
-                continue
         if n['onset_obs'] - n['onset_outliers'] < 20:
             n['flags'].append('limited_onset_evidence')
-        retained.append(n)
-    notes = retained
-    for n in notes:
-        refine_frames(n, notes, keyb, row440)
-        if n['onset_outliers'] > n['onset_obs'] * 0.15:
+        refine_frames(n, notes, keyb, above_hit)
+        if n['onset_outliers'] > n['onset_obs'] * 0.15 and 'onset_conflict' not in n['flags']:
             n['flags'].append('onset_conflict')
         if n['end_outliers'] > n['end_obs'] * 0.15:
             n['flags'].append('end_conflict')
@@ -599,22 +600,22 @@ def _snap(pred, x, up):
     return None
 
 
-def exact_intervals(obs, kind):
-    """kind 'onset': obs (fi, yb) with int(min(FH, v(t0))) == yb.
+def exact_intervals(geometry, obs, kind):
+    """kind 'onset': obs (fi, yb) with int(min(fall, v(t0))) == yb.
     kind 'end': obs (fi, yt) with int(max(0, v(e))) == yt; kind 'end_lb': v(e) >= yt."""
+    fall = geometry.fall_height
     out = []
     for fi, y in obs:
         now = frame_time(fi)
         if kind != 'end_hidden_top':
-            lo = now + LOOK * (1 - (y + 1) / FH)
-            hi = now + LOOK * (1 - y / FH)
+            lo, hi = approx_onset(geometry, fi, y)
         if kind == 'onset':
-            pred = (lambda t, now=now, y=y: yb_of(t, now) == y)
+            pred = (lambda t, now=now, y=y: yb_of(geometry, t, now) == y)
         elif kind == 'end':
-            pred = (lambda t, now=now, y=y: yt_of(t, now) == y)
+            pred = (lambda t, now=now, y=y: yt_of(geometry, t, now) == y)
         elif kind == 'end_clip':
             # A clipped top gives only the lower bound on the end time.
-            pred = lambda e, now=now: yt_of(e, now) == 0
+            pred = lambda e, now=now: yt_of(geometry, e, now) == 0
             lower = _snap(pred, lo, False)
             if lower is not None:
                 out.append((lower, 1e9))
@@ -624,19 +625,19 @@ def exact_intervals(obs, kind):
             a, yb = y
 
             def pred(e, now=now, a=a, yb=yb):
-                yt = yt_of(e, now)
+                yt = yt_of(geometry, e, now)
                 if yb - yt < 4:
                     yt = yb - 4
                 return max(0, yt) <= a - 1
-            lo = now + LOOK * (1 - a / FH)
+            lo = edge_time(geometry, fi, a - 0.5)
             l = _snap(pred, lo, False)
             if l is not None:
                 out.append((l, 1e9))
             continue
         else:
-            pred = (lambda t, now=now, y=y: v_of(t, now) >= y)
+            pred = (lambda t, now=now, y=y: v_of(geometry, t, now) >= y)
             lo = -1e9
-        if kind == 'onset' and y == FH:
+        if kind == 'onset' and y == fall:
             lo = -1e9
         h = _snap(pred, hi, True)
         l = lo if lo == -1e9 else _snap(pred, lo, False)
@@ -665,16 +666,39 @@ def robust_intersection(ivals):
     return (lo, hi), len(ivals) - len(kept)
 
 
-def finish_note(n, keyb, competing=()):
+def positive_width_intersection(ivals):
+    """Keep the constraints covering the best-supported span of positive width."""
+    changes = collections.Counter()
+    for lo, hi in ivals:
+        if lo < hi:
+            changes[lo] += 1
+            changes[hi] -= 1
+    best = count = 0
+    span = None
+    points = sorted(changes)
+    for lo, hi in zip(points, points[1:]):
+        count += changes[lo]
+        if count > best:
+            best, span = count, (lo, hi)
+    if span is None:
+        return None, len(ivals)
+    kept = [(a, b) for a, b in ivals if a <= span[0] and span[1] <= b]
+    return (max(a for a, _ in kept), min(b for _, b in kept)), len(ivals) - len(kept)
+
+
+def finish_note(geometry, n, keyb, competing=()):
+    fall = geometry.fall_height
     flags = []
     m = n['p']
     obs = [(pc['fi'], pc['bot'] + 1) for pc in n['pcs']] + [(pc['fi'], pc['glyph_yb']) for pc in n.get('glyph_bots', [])]
-    # Any visible bar must have entered the lookahead window.
-    onset_constraints = exact_intervals(obs, 'onset')
+    pixel_onsets = exact_intervals(geometry, obs, 'onset')
+    onset_constraints = list(pixel_onsets)
+    taller = geometry.fall_height > STYLE.fall_height
+    earliest_foot = geometry.hit_top if taller else fall - 2
     # This piece already reaches the strike line. If its key is still up,
-    # the hidden foot must be below row 441 and short of contact.
-    onset_constraints += [(approx_onset(pc['fi'], FH - 1)[0],
-                           approx_onset(pc['fi'], FH - 2)[1])
+    # the foot can end at the strike line with its border on the row above it.
+    onset_constraints += [(approx_onset(geometry, pc['fi'], fall - 1)[0],
+                           approx_onset(geometry, pc['fi'], earliest_foot)[1])
                           for pc in n['extra'] if pc.get('foot_hidden')
                           and pc['fi'] in keyb and m not in keyb[pc['fi']]]
     iv, out = robust_intersection(onset_constraints)
@@ -699,13 +723,13 @@ def finish_note(n, keyb, competing=()):
             if pc['b'] - yt + 1 >= 5:
                 eobs.append((pc['fi'], yt))
         elif pc['bot_kind'] == 'hit':
-            if yt < FH - 2 - 4:
+            if yt < geometry.hit_top - 3:
                 eobs.append((pc['fi'], yt))
             else:
                 elb.append((pc['fi'], yt))
     ehid = [(pc['fi'], (pc['a'], pc['bot'] + 1)) for pc in n['pcs']
             if pc['top_kind'] == 'hidden' and pc['bot_kind'] == 'edge' and not pc.get('ambig_low')]
-    ehid += [(pc['fi'], (pc['a'], FH)) for pc in n.get('hidden_hit', [])]
+    ehid += [(pc['fi'], (pc['a'], fall)) for pc in n.get('hidden_hit', [])]
     # A reliably visible bar digit requires at least 26 displayed rows.
     label_bounds = [(pc['fi'], (pc['bot'] + 1 - 25, pc['bot'] + 1))
                     for pc in n['pcs'] if pc.get('finger_margin', 0) > 200
@@ -717,9 +741,11 @@ def finish_note(n, keyb, competing=()):
     n['end_obs'] = len(eobs)
     n['end_hidden_top_obs'] = len(ehid)
     if eobs:
-        iv, out = robust_intersection(exact_intervals(eobs, 'end') + exact_intervals(elb, 'end_lb')
-                                      + exact_intervals(ehid, 'end_hidden_top')
-                                      + exact_intervals(clipped, 'end_clip'))
+        end_constraints = (exact_intervals(geometry, eobs, 'end')
+                           + exact_intervals(geometry, elb, 'end_lb')
+                           + exact_intervals(geometry, ehid, 'end_hidden_top')
+                           + exact_intervals(geometry, clipped, 'end_clip'))
+        iv, out = robust_intersection(end_constraints)
         n['end_outliers'] = out
         n['e_lo'], n['e_hi'] = iv
     else:
@@ -740,7 +766,7 @@ def finish_note(n, keyb, competing=()):
     kv = collections.Counter()
     vote_end = n['e_lo']
     if vote_end is None and competing:
-        vote_end = min((other['t_est'] - LOOK / FH for other in competing
+        vote_end = min((other['t_est'] - geometry.lookahead / geometry.fall_height for other in competing
                         if other['t_est'] > n['t_est']),
                        default=None)
     if n['t_lo'] is not None and vote_end is not None:
@@ -768,6 +794,31 @@ def finish_note(n, keyb, competing=()):
     if n['pcs'] and all('ambig' in pc for pc in n['pcs']):
         flags.append('polarity_ambiguous')
     n['flags'] = flags
+    if taller and n['t_lo'] is not None and n['t_lo'] == n['t_hi']:
+        onset = n['t_lo']
+        fi = round(onset * FPS)
+        pressed = keyb.get(fi, {}).get(m)
+        confirmed = (frame_time(fi) == onset and pressed is not None
+                     and pressed[:2] == (n['hand'], n['f']) and pressed[2] > 200
+                     and any(lo == onset < hi for lo, hi in pixel_onsets))
+        n['onset_touch'] = (confirmed, positive_width_intersection(onset_constraints))
+
+
+def resolve_onset_touch(note, same_pitch):
+    if 'onset_touch' not in note:
+        return
+    confirmed, (interval, outliers) = note['onset_touch']
+    onset = note['t_lo']
+    competing = any(other['pcs'] is not note['pcs'] and (other['hand'], other['f']) == (note['hand'], note['f'])
+                    and (other['t_lo'] if other['t_lo'] is not None else other['t_est']) <= onset
+                    and (other['e_hi'] is None or other['e_hi'] >= onset)
+                    for other in same_pitch)
+    if not confirmed or competing:
+        note['t_lo'], note['t_hi'] = interval if interval is not None else (None, None)
+        note['onset_outliers'] = outliers
+        if interval is None:
+            note['unresolved_touch'] = True
+            note['flags'].append('onset_conflict')
 
 
 def note_record(n):
@@ -786,7 +837,7 @@ def _frames_in(lo, hi):
     return out
 
 
-def refine_frames(n, notes, keyb, row440):
+def refine_frames(n, notes, keyb, above_hit):
     """Decide intervals that contain a frame time with the frame-level predicates
     (pressed key t0 <= now <= t0 + d, and 'still drawn' t0 + d >= now)."""
     m = n['p']
@@ -822,11 +873,11 @@ def refine_frames(n, notes, keyb, row440):
                 continue
             kb = keyb[F].get(m)
             now = F / FPS
-            res = [pc for pc in row440.get((F, m), []) if pc['hand'] == n['hand']]
+            res = [pc for pc in above_hit.get((F, m), []) if pc['hand'] == n['hand']]
             if (kb is not None and kb[0] == n['hand'] and kb[1] == n['f'] and not other_active(F)) or \
                     (res and not other_active(F)):
                 n['e_lo'] = now; dec = 'ge'
-            elif kb is None and not row440.get((F, m)):
+            elif kb is None and not above_hit.get((F, m)):
                 n['e_hi'] = float(np.nextafter(now, -np.inf)); dec = 'lt'
             else:
                 dec = None
@@ -834,21 +885,29 @@ def refine_frames(n, notes, keyb, row440):
             n['frame_refined'].append(('end', F, dec))
 
 
-def read_own_frames(frames, layout=CURRENT_LAYOUT):
-    """Read indexed RGB frames in the generator's default style."""
-    pieces, keyboard = read_frames(frames, layout)
-    return [note_record(note) for note in build_notes(pieces, keyboard, layout=layout)]
+def read_own_frames(frames, layout=CURRENT_LAYOUT, *, geometry=STYLE):
+    """Read indexed RGB frames cropped to the falling field and keyboard."""
+    pieces, keyboard = read_frames(geometry, frames, layout)
+    return [note_record(note) for note in build_notes(pieces, keyboard, layout=layout, geometry=geometry)]
 
 
 def read_video(path):
-    from .media import layout_version, video_info
+    from .media import video_info, video_layout
     width, height, fps = video_info(path)
     if width != W or height < H or fps != FPS:
         raise ValueError("Video dimensions or frame rate differ from the generator style")
-    # The sheet panel, if any, is above the falling notes.
-    layout = CURRENT_LAYOUT if layout_version(path) == 2 else LEGACY_LAYOUT
-    return read_own_frames(((index, frame[height - H:]) for index, frame in iter_frames(path)),
-                           layout)
+    version, field = video_layout(path)
+    geometry = STYLE
+    if field is not None:
+        base_height = field + STYLE.keyboard_height
+        panel_height = height - base_height
+        # The panel has an even sheet and an optional even pedal lane.
+        if field <= STYLE.fall_height or field % 2 or panel_height < 2 or panel_height % 2:
+            raise ValueError(f"Invalid field height {field} for a {height}-row video")
+        geometry = replace(STYLE, height=base_height)
+    layout = CURRENT_LAYOUT if version == 2 else LEGACY_LAYOUT
+    return read_own_frames(((index, frame[-geometry.height:]) for index, frame in iter_frames(path)),
+                           layout, geometry=geometry)
 
 
 def generic_frames(frames, *, row, low, high, references, fps, colors, tolerance=45):

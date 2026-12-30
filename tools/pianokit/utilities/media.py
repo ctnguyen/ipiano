@@ -1,5 +1,6 @@
 """Streaming video decoding and media inspection."""
 import json
+import re
 import subprocess
 from fractions import Fraction
 
@@ -17,16 +18,19 @@ def video_info(path):
     return int(stream["width"]), int(stream["height"]), float(Fraction(stream["avg_frame_rate"]))
 
 
-def layout_version(path):
+def video_layout(path):
+    """Return the owned video's layout version and optional falling-field height."""
     result = subprocess.run([find_program("ffprobe"), "-v", "error",
                              "-show_entries", "format_tags=comment", "-of", "json", str(path)],
                             capture_output=True, check=True, timeout=60)
     comment = json.loads(result.stdout).get("format", {}).get("tags", {}).get("comment", "")
-    if comment == "pianokit-layout=2":
-        return 2
-    if comment == "pianokit-layout" or comment.startswith("pianokit-layout="):
+    if comment != "pianokit-layout" and not comment.startswith("pianokit-layout="):
+        return None, None
+    match = re.fullmatch(r"pianokit-layout=2(?:;field-height=([1-9][0-9]{0,8}))?", comment)
+    if not match:
         raise ValueError(f"Unsupported video layout comment {comment!r}")
-    return None
+    field = match[1]
+    return 2, int(field) if field else None
 
 
 def iter_frames(path):

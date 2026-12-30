@@ -69,6 +69,7 @@ sudo apt install ffmpeg fonts-dejavu-core poppler-utils fonts-noto-cjk
   for frame needs the same x264 build; a song's README records which one when that matters.
 - **DejaVu Sans** (`/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf`) draws the digits and the
   counter in the video.
+- Optional: install `fonts-dejavu-extra` for the oblique pedal **UP** label. The regular face is used when it is absent.
 - A **CJK font** (for example Noto Sans CJK) for titles with Chinese characters.
 - **MuseScore 3** (3.6.2 AppImage) engraves the PDF. On WSL, extract the AppImage instead of
   running it through FUSE: `./MuseScore-3.6.2.AppImage --appimage-extract` creates
@@ -260,61 +261,38 @@ Known gaps so far (details in the song READMEs):
 ## Reading the video
 
 - **Green = right hand, blue = left hand**; notes on black keys use a darker shade.
-- The number on a falling note is the finger: 1 thumb, 2 index, 3 middle, 4 ring, 5 little.
-  Notes shorter than about 0.13 s have no room for it; read those fingers in the PDF.
-- A pressed key lights in its hand's colour and shows the finger.
-- **Top bar:** Bar, Step, Note and the pedal; see [The top bar](#the-top-bar).
-- **Sheet, under the bar:** the line being played, taken from the same engraving as the
-  PDF. The highlighted column is what the hands play now.
+- Falling notes show the finger number on top and the written note name at the foot when there
+  is room. Fingers run from 1 for the thumb to 5 for the little finger. Read any missing fingers
+  in the PDF.
+- A pressed key lights in its hand's colour and shows both labels, with the finger on top and
+  the note name below.
+- The [guided panel](#the-guided-panel) shows the engraved system on the left and playback
+  information on the right. The smaller engraving keeps its proportions and gives falling notes
+  more room at the same speed. The keyboard stays in the same position.
 - With `--plain`, the top left shows "Nhip m/N" (measure m of N), the "RH LH" legend, and "Ped"
   while the pedal is down.
 - The music starts after a 3.5 s lead-in, so that the first note falls from the top. A note
-  takes about 2.24 s to fall to the red hit line above the keyboard.
+  takes about 2.24 s to fall to the red hit line in a plain video and about 2.90 s in the guided
+  Aline video. Guided lookahead depends on the height of the engraved strip.
 
-### The top bar
+### The guided panel
 
-The bar across the top of the video tells exactly where the music is, so that one number is enough
-to point at a place. An example for a song of 40 measures in 4/4 whose smallest rhythm is a 32nd
-note:
+| Field | What it shows |
+|---|---|
+| **Bar** | Current measure and total measures |
+| **Beat** | Current step within the measure and the number of steps in that measure |
+| **Step** | Current step and total steps in the song |
+| **Note** | Notes struck so far and total notes. Each chord note counts, and a tied note counts once. |
+| **Time** | Video time in minutes, seconds and hundredths, including the lead-in |
 
-```
-Bar 5/40 · 17/32    Step 145/1280    Note 96/700    [PEDAL: DOWN]  |=====  |========
-```
+A step is the largest rhythmic unit that fits a whole number of times between all notated
+note starts and barlines. With straight 32nd notes as the finest rhythm, a 4/4 measure has
+32 steps. The counter follows the timing of the performance.
 
-| Field | Meaning | How it is calculated |
-|---|---|---|
-| **Bar** `5/40` | measure 5 of 40, numbered as in the PDF | the last measure that starts at or before the current step |
-| `· 17/32` | step 17 of the 32 in this measure | steps since the start of the measure, plus 1; a measure of another length has another total |
-| **Step** `145/1280` | step 145 of the whole song | steps since the start of the song, plus 1: here 4 × 32 + 17 |
-| **Note** `96/700` | 96 of 700 notes struck so far | notes whose start time has passed, both hands; each note of a chord counts, a tied note counts once |
-
-**What a step is.** The step is one fixed length for the whole song: the largest one that fits a
-whole number of times between all note starts and barlines. So every note starts exactly on a step.
-It is computed from the MusicXML rhythm: the starts are written as fractions of a quarter note, and
-the step is 1 divided by the least common multiple of their denominators. With sixteenths as the
-finest rhythm it is 1/4 of a quarter; with 32nds, 1/8; with eighth-note triplets and sixteenths
-together, 1/12. Editing the rhythm can therefore change the step, and with it all Step numbers.
-
-**How time becomes a step.** The counter follows the performance, not a metronome:
-
-1. Each notated position where notes start is paired with the time its first note is really struck
-   (including the `attack` attributes).
-2. Between two such points the position moves evenly; before the first and after the last it moves
-   at the written tempo.
-3. The position is rounded down to a step. So the counter reaches a note's step at the moment the
-   note is struck, also where the player slows down, and it never goes back.
-
-During the lead-in, Bar and Step show "–" and Note shows 0. After the last step they stay on it.
-
-**Pedal.** The badge is orange with "PEDAL: DOWN" between a pedal start and its stop in the song
-file, and grey with "PEDAL: UP" otherwise. The lane beside it shows the next 3 seconds, moving left
-towards the red line: the pedal goes down when an orange block, which begins with a white tick,
-reaches the line, and comes up when the block ends. A song without pedal marks shows neither.
-
-**In the code** (`tools/pianokit/generator/guide.py`): `Position` computes Bar and Step,
-`Guide.status` writes the three texts, `Guide.bar` draws the bar (52 pixels high, full width), and
-`Guide.frame` stacks the bar, the sheet and the falling notes. `tools/tests/test_guide.py` checks
-them.
+Under the staff, the pedal lane shows the whole system. Orange means down and gray means up.
+The red playhead moves across it from the first note. A lift marks one note column gray for
+its duration, even if the pedal goes back down during that column. The pedal word matches
+the highlight. Songs without pedal marks show a blue cursor and omit the lane and word.
 
 ## Tests
 
