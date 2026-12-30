@@ -40,6 +40,23 @@ class ScoreTests(unittest.TestCase):
                 (3.5 + 2.0, 3.5 + 1.6 + 1.6),
             ])
 
+    def test_written_names_follow_first_tied_pitch_and_adjusted_timing(self):
+        score = read_score(FIXTURE)
+        first = score.attacks[0]
+        self.assertEqual(len(first.elements), 2)
+        pitch = first.elements[0].find("pitch")
+        pitch.find("step").text = "D"
+        alter = ET.Element("alter")
+        alter.text = "-2"  # D double flat and C sound alike.
+        pitch.insert(1, alter)
+        score = read_score(BytesIO(ET.tostring(score.tree.getroot())))
+        video = score.video_events()
+        self.assertEqual([e["name"] for e in video], ["D♭♭", "C", "E", "G", "C"])
+        self.assertEqual([{k: v for k, v in e.items() if k != "name"} for e in video],
+                         score.events())
+        self.assertEqual(video[0]["t"], 3.4875)
+        self.assertEqual(video[0]["d"], 1.65)
+
     def test_serialization(self):
         score = read_score(FIXTURE)
         restored = read_score(BytesIO(ET.tostring(score.tree.getroot())))

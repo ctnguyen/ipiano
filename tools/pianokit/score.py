@@ -46,7 +46,20 @@ class Score:
         return [float(q * self.spq) for q in self.measure_offsets]
 
     def events(self, lead_in: float = 3.5) -> list[dict]:
-        events = [attack.event(self.spq, lead_in) for attack in self.attacks]
+        return self._events(lead_in)
+
+    def video_events(self, lead_in: float = 3.5) -> list[dict]:
+        return self._events(lead_in, written_names=True)
+
+    def _events(self, lead_in, written_names=False):
+        events = []
+        for attack in self.attacks:
+            event = attack.event(self.spq, lead_in)
+            if written_names:
+                pitch = attack.elements[0].find("pitch")
+                alter = int(pitch.findtext("alter", "0"))
+                event["name"] = pitch.findtext("step").upper() + "♯" * alter + "♭" * -alter
+            events.append(event)
         return sorted(events, key=lambda e: (e["t"], e["p"], e["hand"] != "R",
                                              e["d"], e["f"]))
 

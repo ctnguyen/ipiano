@@ -17,6 +17,18 @@ def video_info(path):
     return int(stream["width"]), int(stream["height"]), float(Fraction(stream["avg_frame_rate"]))
 
 
+def layout_version(path):
+    result = subprocess.run([find_program("ffprobe"), "-v", "error",
+                             "-show_entries", "format_tags=comment", "-of", "json", str(path)],
+                            capture_output=True, check=True, timeout=60)
+    comment = json.loads(result.stdout).get("format", {}).get("tags", {}).get("comment", "")
+    if comment == "pianokit-layout=2":
+        return 2
+    if comment == "pianokit-layout" or comment.startswith("pianokit-layout="):
+        raise ValueError(f"Unsupported video layout comment {comment!r}")
+    return None
+
+
 def iter_frames(path):
     width, height, _ = video_info(path)
     size = width * height * 3

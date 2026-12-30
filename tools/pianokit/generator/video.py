@@ -1,6 +1,6 @@
 """Falling-note frames and video encoding."""
 from dataclasses import dataclass
-from functools import cached_property
+from functools import cached_property, lru_cache
 import math
 from pathlib import Path
 import subprocess
@@ -47,11 +47,34 @@ class Style:
         return digit_glyphs(self.digit_size, self)
 
     @cached_property
+    def digit_ink(self):
+        return {f: Image.fromarray(glyph).getbbox() for f, glyph in self.glyphs.items()}
+
+    @cached_property
     def counter_font(self):
         return ImageFont.truetype(self.font, self.counter_size)
 
 
 DEFAULT_STYLE = Style()
+PITCH_NAMES = ("C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B")
+
+
+@dataclass(frozen=True)
+class DigitLayout:
+    bar_top: bool
+    black_inset: int
+    white_inset: int
+
+    def key_row(self, style, black):
+        return (style.black_height - self.black_inset if black
+                else style.keyboard_height - self.white_inset)
+
+    def bar_row(self, top, bottom):
+        return top + 13 if self.bar_top else bottom - 13
+
+
+LEGACY_LAYOUT = DigitLayout(False, 28, 34)
+CURRENT_LAYOUT = DigitLayout(True, 44, 39)
 
 
 def key_geometry(style=DEFAULT_STYLE):
@@ -93,12 +116,88 @@ def paste_glyph(canvas, glyph, cx, cy, color=(255, 255, 255)):
     x0, y0 = int(cx - gw / 2), int(cy - gh / 2)
     if x0 < 0 or y0 < 0 or x0 + gw > canvas.shape[1] or y0 + gh > canvas.shape[0]:
         return
+    paste_mask(canvas, glyph, x0, y0, color)
+
+
+def paste_mask(canvas, glyph, x0, y0, color=(255, 255, 255)):
+    gh, gw = glyph.shape
     region = canvas[y0:y0 + gh, x0:x0 + gw]
     a = (glyph / 255.0)[..., None]
     region[:] = (region * (1 - a) + np.asarray(color) * a).astype(np.uint8)
 
 
-def build_keyboard(pressed, style=DEFAULT_STYLE):
+@lru_cache(maxsize=8)
+def name_font(path, size):
+    return ImageFont.truetype(path, size)
+
+
+@lru_cache(maxsize=256)
+def name_glyph(path, name, size):
+    font = name_font(path, size)
+    left, top, right, bottom = font.getbbox(name)
+    img = Image.new("L", (right - left, bottom - top))
+    ImageDraw.Draw(img).text((-left, -top), name, font=font, fill=255)
+    return np.asarray(img.crop(img.getbbox()))
+
+
+def key_name_glyph(path, name, width):
+    for size in (14, 13, 12):
+        glyph = name_glyph(path, name, size)
+        if glyph.shape[1] <= width:
+            return glyph
+    return narrow_name_glyph(path, name, width)
+
+
+@lru_cache(maxsize=256)
+def narrow_name_glyph(path, name, width):
+    img = Image.fromarray(name_glyph(path, name, 12))
+    img = img.resize((width, img.height), Image.Resampling.LANCZOS)
+    return np.asarray(img.crop(img.getbbox()))
+
+
+def intersects(a, b):
+    return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+
+
+def draw_bar_names(canvas, bars, style):
+    hit_top = style.fall_height - 3
+    speed = style.fall_height / style.lookahead
+    digit_height = style.glyphs[1].shape[0]
+    for i, (body, _, name, start, _) in enumerate(bars):
+        if name is None:
+            continue
+        left, top, right, bottom = body
+        foot = min(bottom, hit_top) - 4
+        # Project later spans relative to the owner's foot. Round outward to
+        # cover both pixel phases without changing font as the bars fall.
+        blockers = []
+        for other, finger, _, onset, release in bars[i + 1:]:
+            if other[0] < right and left < other[2]:
+                blockers.append((other[0], math.floor((start - release) * speed),
+                                 other[2], math.ceil((start - onset) * speed)))
+            if finger and finger[0] < right and left < finger[2]:
+                offset = (start - release) * speed
+                blockers.append((finger[0], math.floor(offset) + finger[1] - other[1],
+                                 finger[2], math.ceil(offset) + finger[3] - other[1]))
+        for size in (14, 13, 12):
+            glyph = name_glyph(style.font, name, size)
+            h, w = glyph.shape
+            if w > right - left - 2:
+                continue
+            x = (left + right - w) // 2
+            if any(intersects((x, -4 - h, x + w, -4), rect) for rect in blockers):
+                continue
+            y = foot - h
+            ink = (x, y, x + w, foot)
+            if y >= int(top + 13 - digit_height / 2) + digit_height and not any(
+                    intersects(ink, other) or (finger and intersects(ink, finger))
+                    for other, finger, _, _, _ in bars[i + 1:]):
+                paste_mask(canvas, glyph, x, y)
+            break
+
+
+def build_keyboard(pressed, style=DEFAULT_STYLE, layout=None):
+    layout = CURRENT_LAYOUT if layout is None else layout
     kb = np.full((style.keyboard_height, style.width, 3), 245, dtype=np.uint8)
     colors = {"R": np.array(style.rh), "L": np.array(style.lh)}
     for m, (x0, x1, blk) in style.geometry.items():
@@ -114,11 +213,18 @@ def build_keyboard(pressed, style=DEFAULT_STYLE):
         col = np.rint(colors[pressed[m][0]] * 0.72).astype(np.uint8) if m in pressed else np.array([25, 25, 28], np.uint8)
         kb[:style.black_height, x0:x1] = col
         kb[style.black_height - 4:style.black_height, x0:x1] = (col * 0.6).astype(np.uint8)
-    for m, (hand, finger) in pressed.items():
+    for m, (_, finger, *names) in pressed.items():
         x0, x1, blk = style.geometry[m]
-        cy = style.black_height - 28 if blk else style.keyboard_height - 34
+        name_center = style.black_height - 18 if blk else style.keyboard_height - 16
+        cy = layout.key_row(style, blk)
         color = (255, 255, 255) if blk else (10, 10, 10)
         paste_glyph(kb, style.glyphs[finger], (x0 + x1) / 2, cy, color)
+        if names and 0 <= x0 < x1 <= style.width:
+            width = x1 - x0
+            glyph = key_name_glyph(style.font, names[0], width - 2 if width > 2 else width)
+            h, w = glyph.shape
+            if glyph.size:
+                paste_glyph(kb, glyph, (x0 + x1) / 2, name_center + (h % 2) / 2, color)
     return kb
 
 
@@ -128,11 +234,13 @@ def render_frame(events, frame_index, measure_times=(), pedal_intervals=(), styl
     now = frame_index / style.fps
     fall = style.fall_height
     look = style.lookahead
+    speed = fall / look
     canvas = np.tile(np.array(style.background, dtype=np.uint8), (fall, style.width, 1))
     for m, (x0, _, _) in style.geometry.items():
         if m % 12 == 0:
             canvas[:, x0:x0 + 1] = 34
     pressed = {}
+    bars = []
     for event in events:
         t0, d = event["t"], event["d"]
         if t0 > now + look:
@@ -143,8 +251,10 @@ def render_frame(events, frame_index, measure_times=(), pedal_intervals=(), styl
         col = np.array(style.rh if event["hand"] == "R" else style.lh, dtype=np.uint8)
         if blk:
             col = (col * 0.72).astype(np.uint8)
+        pitch = event["p"]
+        name = event.get("name", PITCH_NAMES[pitch % 12])
         if t0 <= now <= t0 + d:
-            pressed[event["p"]] = (event["hand"], event["f"])
+            pressed[pitch] = (event["hand"], event["f"], name)
         yb = fall * (1 - (t0 - now) / look)
         yt = fall * (1 - (t0 + d - now) / look)
         yb = int(min(fall, yb))
@@ -157,8 +267,21 @@ def render_frame(events, frame_index, measure_times=(), pedal_intervals=(), styl
         canvas[yt:yb, x0 + 2:x1 - 2] = col
         canvas[yt:min(yt + 1, yb), x0 + 2:x1 - 2] = (col * 0.5).astype(np.uint8)
         canvas[max(yb - 1, yt):yb, x0 + 2:x1 - 2] = (col * 0.5).astype(np.uint8)
+        digit = None
         if yb - yt >= 26:
-            paste_glyph(canvas, style.glyphs[event["f"]], (x0 + x1) / 2, yb - 13)
+            glyph = style.glyphs[event["f"]]
+            cx, cy = (x0 + x1) / 2, CURRENT_LAYOUT.bar_row(yt, yb)
+            paste_glyph(canvas, glyph, cx, cy)
+            h, w = glyph.shape
+            x, y = int(cx - w / 2), int(cy - h / 2)
+            if 0 <= x <= style.width - w and 0 <= y <= fall - h:
+                l, t, r, b = style.digit_ink[event["f"]]
+                digit = (x + l, y + t, x + r, y + b)
+        bars.append(((x0 + 2, yt, x1 - 2, yb), digit,
+                     name if digit and d * speed >= 44 - 1e-9
+                     and (yt > 0 and yb <= fall - 3 or min(yb, fall - 3) - yt >= 44)
+                     else None, t0, t0 + d))
+    draw_bar_names(canvas, bars, style)
     canvas[fall - 3:fall, :] = (154, 96, 94)
     img = Image.fromarray(np.concatenate([canvas, build_keyboard(pressed, style)], axis=0))
     draw = ImageDraw.Draw(img)
@@ -246,4 +369,5 @@ def render_video(events, measure_times, pedal_intervals, audio_path, out_path, s
                 proc.kill()
                 raise
         subprocess.run([ffmpeg, "-v", "error", "-n", "-i", str(encoded),
-                        "-c", "copy", "-movflags", "+faststart", str(out_path)], check=True, timeout=120)
+                        "-c", "copy", "-metadata", "comment=pianokit-layout=2",
+                        "-movflags", "+faststart", str(out_path)], check=True, timeout=120)

@@ -39,8 +39,9 @@ def run(args):
             audio_path = Path(directory) / "audio.wav"
             write_voice(args.voice, events, frame_count(events, style) / style.fps, audio_path, pedals,
                         read_strengths(score, style.lead_in))
-            render_video(events, counter_times(score), pedals, audio_path, targets["video"], style,
-                         _guide(args, score, events, pedals, style))
+            video_events = score.video_events(style.lead_in)
+            render_video(video_events, counter_times(score), pedals, audio_path,
+                         targets["video"], style, _guide(args, score, video_events, pedals, style))
     for path in targets.values():
         print(path)
 
@@ -50,7 +51,7 @@ def preview(args):
     from .video import DEFAULT_STYLE, counter_times, frame_count, render_frame
     score = read_score(args.song)
     style = DEFAULT_STYLE
-    events = score.events(style.lead_in)
+    events = score.video_events(style.lead_in)
     pedals = score.pedal_intervals(style.lead_in)
     out = Path(args.out) if args.out else generation_dir(args.song)
     indices = list(dict.fromkeys(args.frame))

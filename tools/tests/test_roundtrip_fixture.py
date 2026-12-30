@@ -11,7 +11,9 @@ from unittest.mock import patch
 
 from pianokit.cli import main
 from pianokit.external import find_program, ProgramNotFound
+from pianokit.generator import video
 from pianokit.score import read_score
+from pianokit.utilities.media import layout_version
 
 ROOT = Path(__file__).resolve().parents[2]  # repository root (songs/, output/)
 TESTS = Path(__file__).resolve().parent
@@ -94,7 +96,13 @@ class RoundTripChecks:
 
 class FixtureRoundTrip(RoundTripChecks, unittest.TestCase):
     def test_roundtrip(self):
-        self.roundtrip(TESTS / "data/roundtrip.musicxml")
+        source = TESTS / "data/roundtrip.musicxml"
+        with patch.object(video, "render_video", wraps=video.render_video) as render:
+            self.roundtrip(source)
+        events, _, _, _, _, style, guide = render.call_args.args
+        self.assertEqual(events, read_score(source).video_events(style.lead_in))
+        self.assertIs(guide.events, events)
+        self.assertEqual(layout_version(render.call_args.args[4]), 2)
 
     def test_missing_program_skip(self):
         with patch.dict(os.environ, {"PATH": "/missing"}, clear=True):

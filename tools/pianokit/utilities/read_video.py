@@ -1,9 +1,11 @@
 """Read falling-note bars and constrain their performance times."""
 import collections
+from bisect import bisect_left, bisect_right
+from functools import lru_cache
 
 import numpy as np
 
-from ..generator.video import DEFAULT_STYLE, build_keyboard
+from ..generator.video import CURRENT_LAYOUT, DEFAULT_STYLE, LEGACY_LAYOUT, build_keyboard
 from .media import iter_frames
 
 STYLE = DEFAULT_STYLE
@@ -50,30 +52,22 @@ for g in STYLE.glyphs.values():
     NOTE_MASK |= g > 0
 
 
-def _key_templates():
+@lru_cache(maxsize=2)
+def key_templates(layout):
     """Crop of build_keyboard({m: (hand, f)}) around each key's digit box."""
     out = {}
     for m in KEYS:
         x0, x1, blk = GEO[m]
-        cy = STYLE.black_height - 28 if blk else STYLE.keyboard_height - 34
+        cy = layout.key_row(STYLE, blk)
         bx, by = _glyph_box((x0 + x1) / 2, cy, STYLE.glyphs[1])
         gh, gw = STYLE.glyphs[1].shape
         for hand in 'RL':
             for f in range(1, 6):
-                kb = build_keyboard({m: (hand, f)})
+                kb = build_keyboard({m: (hand, f)}, layout=layout)
                 out[(m, hand, f)] = kb[by:by + gh, bx:bx + gw].astype(np.float64)
         out[m] = (bx, by + FH, gw, gh)
     return out
 
-
-KEY_TPL = None
-
-
-def key_templates():
-    global KEY_TPL
-    if KEY_TPL is None:
-        KEY_TPL = _key_templates()
-    return KEY_TPL
 
 
 # ---------------------------------------------------------------- per-frame extraction
@@ -85,7 +79,7 @@ def classify_column(lum, blk):
     return cls
 
 
-def parse_runs(cls, glyph=None):
+def parse_runs(cls, glyph=None, *, digit_at_top=False):
     """Split a classified column into bar pieces.
 
     Each piece: dict(top=row, top_kind, bot=row of bottom border, bot_kind, rows=(a, b)).
@@ -120,14 +114,17 @@ def parse_runs(cls, glyph=None):
                     # single border row between interiors: bottom of the bar above, or top of a
                     # later bar painted inside a longer earlier bar
                     h = j + 1 - cur['top']
-                    g = glyph(cur['a'], j) if h >= 26 else 'n/a'
-                    if g == 'no':
+                    g = glyph(cur['a'], j) if digit_at_top or h >= 26 else 'n/a'
+                    if digit_at_top:
+                        cur['ambig'] = j
+                        cur['probe'] = {'yes': 'bottom', 'no': 'top'}.get(g)
+                    elif g == 'no':
                         cur.update(b=j - 1, bot=None, bot_kind='under')
                         pieces.append(cur)
                         cur = dict(a=j, top=j, top_kind='edge', decided=('top', j))
                         j += 1
                         continue
-                    if g == 'n/a':
+                    elif g == 'n/a':
                         cur['ambig'] = j
                     else:
                         cur['decided'] = ('bottom', j)
@@ -179,10 +176,10 @@ def piece_hand(rgb_col, piece, blk):
     return h, dists[h]
 
 
-def note_finger(frame, m, yb, hand):
-    """Best digit for a bar glyph at bottom yb; returns (finger, margin)."""
+def note_finger(frame, m, cy, hand):
+    """Best digit for a bar glyph centered at cy; returns (finger, margin)."""
     x0, x1, blk = GEO[m]
-    gx, gy = _glyph_box((x0 + x1) / 2, yb - 13, STYLE.glyphs[1])
+    gx, gy = _glyph_box((x0 + x1) / 2, cy, STYLE.glyphs[1])
     gh, gw = STYLE.glyphs[1].shape
     if gx < 0 or gy < 0 or gx + gw > W or gy + gh > FH - 3:
         return None, 0.0
@@ -199,10 +196,10 @@ def note_finger(frame, m, yb, hand):
     return order[0], errs[order[1]] - errs[order[0]]
 
 
-def glyph_test(frame, m, yb, hand):
-    """'yes' if a digit glyph sits at a bar bottom yb, 'no' if the bar is plain there, 'n/a' if unclear."""
+def glyph_test(frame, m, cy, hand):
+    """'yes' if a digit glyph is centered at cy, 'no' if the bar is plain there, 'n/a' if unclear."""
     x0, x1, blk = GEO[m]
-    gx, gy = _glyph_box((x0 + x1) / 2, yb - 13, STYLE.glyphs[1])
+    gx, gy = _glyph_box((x0 + x1) / 2, cy, STYLE.glyphs[1])
     gh, gw = STYLE.glyphs[1].shape
     if hand is None or gx < 0 or gy < 0 or gx + gw > W or gy + gh > FH - 3:
         return 'n/a'
@@ -226,7 +223,7 @@ def glyph_bottom(frame, m, top, hand):
     for yb in (FH - 2, FH - 1, FH):
         if yb - top < 26:
             continue
-        gx, gy = _glyph_box((x0 + x1) / 2, yb - 13, STYLE.glyphs[1])
+        gx, gy = _glyph_box((x0 + x1) / 2, LEGACY_LAYOUT.bar_row(top, yb), STYLE.glyphs[1])
         crop = frame[gy:gy + gh, gx:gx + gw].astype(np.float64)
         cols = np.arange(gx, gx + gw)
         mask = NOTE_MASK & ((cols >= x0 + 2) & (cols < x1 - 2))[None, :]
@@ -242,9 +239,9 @@ def glyph_bottom(frame, m, top, hand):
     return best[1], best[2]
 
 
-def keyboard_state(frame):
+def keyboard_state(frame, layout):
     """{m: (hand, finger, margin)} for pressed keys."""
-    tpl = key_templates()
+    tpl = key_templates(layout)
     out = {}
     unp_w = np.array([245, 245, 245]); unp_b = np.array([25, 25, 28])
     for m in KEYS:
@@ -267,7 +264,7 @@ def keyboard_state(frame):
     return out
 
 
-def extract(frame, fi):
+def extract(frame, fi, layout):
     """All observations of one decoded RGB frame."""
     strip = frame[:FH, COLS].astype(np.float32)           # FH x (3*88) x 3
     lum = strip @ LUMA
@@ -282,28 +279,41 @@ def extract(frame, fi):
             continue
         rgb_col = strip[:, 3 * k + 1]
 
-        def gfn(a, j, m=m, blk=blk, rgb_col=rgb_col):
+        def gfn(a, j):
+            if layout.bar_top:
+                # A digit below a single border supports a later bar's top.
+                stop = j + 1
+                while stop < HIT_TOP and cls[stop] == 'I':
+                    stop += 1
+                if stop - j < 26:
+                    return 'n/a'
+                hand, _ = piece_hand(rgb_col, dict(a=j, b=stop - 1), blk)
+                evidence = glyph_test(frame, m, layout.bar_row(j, stop), hand)
+                return {'yes': 'no', 'no': 'yes', 'n/a': 'n/a'}[evidence]
             hand, _ = piece_hand(rgb_col, dict(a=a, b=j), blk)
-            return glyph_test(frame, m, j + 1, hand)
-        for pc in parse_runs(cls, gfn):
+            return glyph_test(frame, m, layout.bar_row(a, j + 1), hand)
+        for pc in parse_runs(cls, gfn, digit_at_top=layout.bar_top):
             hand, hd = piece_hand(rgb_col, pc, blk)
             pc.update(fi=fi, m=m, hand=hand, hand_dist=hd)
-            if pc['bot_kind'] == 'hit' and pc['top_kind'] in ('edge', 'clip') and hand and not pc.get('residual'):
+            if layout.bar_top and pc['bot_kind'] == 'hit' and not pc.get('residual'):
+                pc['foot_hidden'] = True
+            if not layout.bar_top and pc['bot_kind'] == 'hit' and pc['top_kind'] in ('edge', 'clip') and hand and not pc.get('residual'):
                 gb = glyph_bottom(frame, m, pc['top'], hand)
                 if gb:
                     pc['glyph_yb'], pc['glyph_f'] = gb
             if pc['bot_kind'] == 'edge' and pc['top_kind'] in ('edge', 'clip') and hand:
                 yb = pc['bot'] + 1
                 if yb - pc['top'] >= 26:
-                    pc['finger'], pc['finger_margin'] = note_finger(frame, m, yb, hand)
+                    pc['finger'], pc['finger_margin'] = note_finger(
+                        frame, m, layout.bar_row(pc['top'], yb), hand)
             obs.append(pc)
-    return obs, keyboard_state(frame)
+    return obs, keyboard_state(frame, layout)
 
 
-def read_frames(frames_iter):
+def read_frames(frames_iter, layout):
     pieces, keyb = [], {}
     for fi, fr in frames_iter:
-        obs, kb = extract(fr, fi)
+        obs, kb = extract(fr, fi, layout)
         pieces.extend(obs)
         keyb[fi] = kb
     return pieces, keyb
@@ -366,8 +376,85 @@ def resolve_polarity(pieces, tol=0.004):
     return stats
 
 
-def build_notes(pieces, keyb, tol=0.012):
-    resolve_polarity(pieces)
+def resolve_top_layout(pieces, keyb, tol=0.004):
+    """Resolve moving single borders before allowing them to seed attacks."""
+    edges = collections.defaultdict(list)
+    transitions = collections.defaultdict(list)
+    probes = collections.defaultdict(list)
+    for pc in pieces:
+        m, fi = pc['m'], pc['fi']
+        if pc['top_kind'] == 'edge':
+            edges[m].append((edge_time(fi, pc['top']), 'top'))
+        if 'ambig' in pc:
+            if pc['probe']:
+                probes[m].append((edge_time(fi, pc['ambig']), pc['probe']))
+        elif pc['bot_kind'] == 'edge':
+            edges[m].append((edge_time(fi, pc['bot']), 'bottom'))
+    seen = collections.defaultdict(set)
+    previous = {}
+    for fi, keys in sorted(keyb.items()):
+        for m in previous.keys() | keys.keys():
+            old, new = previous.get(m), keys.get(m)
+            if (old and old[2] <= 200) or (new and new[2] <= 200):
+                continue
+            a, b = old[:2] if old else None, new[:2] if new else None
+            if a != b:
+                if b is None or b in seen[m]:
+                    transitions[m].append((frame_time(fi), 'top'))
+                else:
+                    transitions[m].append((frame_time(fi), 'bottom'))
+                if b is None:
+                    seen[m].clear()
+                else:
+                    seen[m].add(b)
+        previous = keys
+
+    for tracks in (edges, probes, transitions):
+        for observations in tracks.values():
+            observations.sort()
+
+    def nearby(observations, lower, upper):
+        first = bisect_left(observations, (lower, ''))
+        last = bisect_right(observations, (upper, 'top'))
+        return (kind for _, kind in observations[first:last])
+
+    for pc in pieces:
+        if 'ambig' not in pc:
+            continue
+        m, fi, j = pc['m'], pc['fi'], pc['ambig']
+        tau = edge_time(fi, j)
+        clean = set(nearby(edges[m], tau - tol, tau + tol))
+        # A foot's painted border is one row above its integer bottom.
+        key = {kind for kind, row in (('top', j), ('bottom', j + 1))
+               if kind in nearby(transitions[m], edge_time(fi, row) - tol,
+                                 edge_time(fi, row) + 1 / FPS + tol)}
+        votes = collections.Counter(nearby(probes[m], tau - tol, tau + tol))
+        if len(clean) == 1:
+            decision, = clean
+        elif len(key) == 1:
+            decision, = key
+        elif votes['top'] > votes['bottom']:
+            decision = 'top'
+        else:
+            decision = None
+        low = pc.get('lower')
+        if decision == 'top':
+            pc.update(b=j - 1, bot=None, bot_kind='under')
+            if low is not None:
+                low.update(a=j, top=j, top_kind='edge')
+        elif decision is None:
+            pc.update(bot=None, bot_kind='under')
+            if low is not None:
+                low['ambig_low'] = True
+            continue
+        del pc['ambig']
+
+
+def build_notes(pieces, keyb, tol=0.012, *, layout=LEGACY_LAYOUT):
+    if layout.bar_top:
+        resolve_top_layout(pieces, keyb)
+    else:
+        resolve_polarity(pieces)
     by_m = collections.defaultdict(list)
     for pc in pieces:
         by_m[pc['m']].append(pc)
@@ -442,7 +529,7 @@ def build_notes(pieces, keyb, tol=0.012):
             if c:
                 c[-1]['hidden_hit'].append(pc)
     for n in notes:
-        finish_note(n, keyb)
+        finish_note(n, keyb, by_note_m[n['p']] if layout.bar_top else ())
     # Require corroboration across frames. A short exposed fragment can be
     # genuine even when most of its bar is hidden by another note.
     retained = []
@@ -564,12 +651,18 @@ def robust_intersection(ivals):
     return (lo, hi), len(ivals) - len(kept)
 
 
-def finish_note(n, keyb):
+def finish_note(n, keyb, competing=()):
     flags = []
     m = n['p']
     obs = [(pc['fi'], pc['bot'] + 1) for pc in n['pcs']] + [(pc['fi'], pc['glyph_yb']) for pc in n.get('glyph_bots', [])]
     # Any visible bar must have entered the lookahead window.
     onset_constraints = exact_intervals(obs, 'onset')
+    # This piece already reaches the strike line. If its key is still up,
+    # the hidden foot must be below row 441 and short of contact.
+    onset_constraints += [(approx_onset(pc['fi'], FH - 1)[0],
+                           approx_onset(pc['fi'], FH - 2)[1])
+                          for pc in n['extra'] if pc.get('foot_hidden')
+                          and pc['fi'] in keyb and m not in keyb[pc['fi']]]
     iv, out = robust_intersection(onset_constraints)
     n['onset_obs'], n['onset_outliers'] = len(obs), out
     if iv is None:
@@ -631,10 +724,21 @@ def finish_note(n, keyb):
     n['finger_votes_bar'] = dict(fv)
     # keyboard: frames inside [t_hi, e_lo] where this note must be pressed
     kv = collections.Counter()
-    if n['t_lo'] is not None and n['e_lo'] is not None:
+    vote_end = n['e_lo']
+    if vote_end is None and competing:
+        vote_end = min((other['t_est'] - LOOK / FH for other in competing
+                        if other['t_est'] > n['t_est']),
+                       default=None)
+    if n['t_lo'] is not None and vote_end is not None:
         f0 = int(np.ceil(n['t_hi'] * FPS))
-        f1 = int(np.floor(n['e_lo'] * FPS))
+        f1 = int(np.floor(vote_end * FPS))
         for fi in range(f0, f1 + 1):
+            now = frame_time(fi)
+            if any(other is not n and other['p'] == m
+                   and n['t_est'] < other['t_est'] <= now
+                   and (other['e_est'] is None or other['e_est'] >= now)
+                   for other in competing):
+                continue
             if fi in keyb and m in keyb[fi]:
                 h, f, mg = keyb[fi][m]
                 if h == n['hand'] and mg > 200:
@@ -716,19 +820,21 @@ def refine_frames(n, notes, keyb, row440):
             n['frame_refined'].append(('end', F, dec))
 
 
-def read_own_frames(frames):
+def read_own_frames(frames, layout=CURRENT_LAYOUT):
     """Read indexed RGB frames in the generator's default style."""
-    pieces, keyboard = read_frames(frames)
-    return [note_record(note) for note in build_notes(pieces, keyboard)]
+    pieces, keyboard = read_frames(frames, layout)
+    return [note_record(note) for note in build_notes(pieces, keyboard, layout=layout)]
 
 
 def read_video(path):
-    from .media import video_info
+    from .media import layout_version, video_info
     width, height, fps = video_info(path)
     if width != W or height < H or fps != FPS:
         raise ValueError("Video dimensions or frame rate differ from the generator style")
     # The sheet panel, if any, is above the falling notes.
-    return read_own_frames((index, frame[height - H:]) for index, frame in iter_frames(path))
+    layout = CURRENT_LAYOUT if layout_version(path) == 2 else LEGACY_LAYOUT
+    return read_own_frames(((index, frame[height - H:]) for index, frame in iter_frames(path)),
+                           layout)
 
 
 def generic_frames(frames, *, row, low, high, references, fps, colors, tolerance=45):

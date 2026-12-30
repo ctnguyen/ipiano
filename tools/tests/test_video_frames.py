@@ -1,9 +1,11 @@
 import hashlib
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 
+from pianokit.generator import video
 from pianokit.generator.video import counter_times, render_frame
 from pianokit.score import read_score
 
@@ -11,15 +13,15 @@ from pianokit.score import read_score
 class VideoFrameTests(unittest.TestCase):
     def setUp(self):
         self.score = read_score(Path(__file__).parent / "data/score.musicxml")
-        self.events = self.score.events()
+        self.events = self.score.video_events()
 
     def test_frame_hashes(self):
         hashes = {
             0: "079bfe911e9e3e2330aa1c0c92dc540f565b0aa52be61460b305025820e085ff",
-            100: "21fd8b41bc6683bd16fe8439b65efa28a83b50cb7285f6f55c68900bfe896ae2",
-            210: "097808e8797b0c556fb49ce73a5beee598577e43677cea6b030976f5b36b2313",
-            250: "f36f033ecca63aeab7e13e03983e4ee867398fea436a56e6a9c3787cdce95a4b",
-            400: "e88810b6927715b191cc4ab51a8b9ce38e0aa88c8ceea8d3c595f6c09aeae71f",
+            100: "9429f2c00b80a5629d1a70cc273fed93de82d625f15ca6f0b06286f38c8e09af",
+            210: "2f7d88c1236fad89cde860fafcd9b66f9e1399a0bc20371e44b4bf0a10b48637",
+            250: "6bdd1555e62bc496f16fc8df23c1d9613bfb5e4cd437d0975b2e5956fc109927",
+            400: "9cada8ee13d4394c9d10c30743dca85c6129c78ef0f14c66195469b2de94f3d6",
         }
         for index, expected in hashes.items():
             with self.subTest(index=index):
@@ -38,18 +40,141 @@ class VideoFrameTests(unittest.TestCase):
                 np.testing.assert_array_equal(plain[:, :180], pedal[:, :180])
                 np.testing.assert_array_equal(plain[40:], pedal[40:])
 
+    def test_bar_height_and_top_clipping(self):
+        style = video.DEFAULT_STYLE
+        fall = style.fall_height
+        left, right, _ = style.geometry[70]
+        for height, bottom, digit, name in (
+                (25, 300, False, False), (26, 300, True, False),
+                (43, 300, True, False), (44, 300, True, True),
+                (80, 60, True, True)):
+            with self.subTest(height=height, bottom=bottom):
+                event = dict(t=style.lookahead * (1 - (bottom + 0.5) / fall),
+                             d=style.lookahead * height / fall, p=70, hand="R", f=3,
+                             name="B♭")
+                frame = render_frame([event], 0)
+                with patch.object(video, "draw_bar_names"):
+                    baseline = render_frame([event], 0)
+                changed = np.any(frame != baseline, axis=2)
+                self.assertEqual(changed.any(), name)
+                if name:
+                    rows, cols = np.nonzero(changed)
+                    self.assertEqual(rows.max(), bottom - 5)
+                    self.assertGreaterEqual(rows.min(), max(0, bottom - height) + 22)
+                    self.assertGreaterEqual(cols.min(), left + 3)
+                    self.assertLess(cols.max(), right - 3)
+                center = (left + right) // 2
+                digit_crop = frame[max(0, bottom - height) + 4:max(0, bottom - height) + 22,
+                                   center - 6:center + 6]
+                self.assertEqual((digit_crop[:, :, 0] > 150).any(), digit)
+
+    def test_competing_bars_protect_body_and_digit(self):
+        style = video.DEFAULT_STYLE
+        speed = style.fall_height / style.lookahead
+        owner = ((100, 50, 115, 120), None, "B♭", 0, 70 / speed)
+        l, t, r, b = style.digit_ink[1]
+        for body, raster_x, shows in (
+                ((110, 100, 125, 119), None, False),
+                ((115, 100, 130, 119), 111, True),
+                ((115, 100, 130, 119), 106, False)):
+            with self.subTest(body=body, raster_x=raster_x):
+                finger = (raster_x + l, 103 + t, raster_x + r, 103 + b) if raster_x else None
+                other = (body, finger, None, (120 - body[3]) / speed, (120 - body[1]) / speed)
+                canvas = np.zeros((style.fall_height, style.width, 3), np.uint8)
+                video.draw_bar_names(canvas, [owner, other], style)
+                self.assertEqual(canvas.any(), shows)
+
+    def test_bar_names_are_stable_across_rounding_phases(self):
+        style = video.DEFAULT_STYLE
+        fall, look = style.fall_height, style.lookahead
+        short = dict(t=3.5, d=43.5 * look / fall, p=70, hand="R", f=2)
+        chord = [dict(t=3.5, d=0.6, p=63, hand="R", f=2, name="E♭"),
+                 dict(t=3.7, d=0.331932773, p=64, hand="R", f=1)]
+        for events, indices, shows in (([short], range(90, 95), False),
+                                        (chord, range(120, 145), True)):
+            first = events[0]
+            left, right, _ = style.geometry[first["p"]]
+            reference = None
+            for index in indices:
+                with self.subTest(index=index):
+                    frame = render_frame(events, index)
+                    with patch.object(video, "draw_bar_names"):
+                        bare = render_frame(events, index)
+                    foot = int(fall * (1 - (first["t"] - index / style.fps) / look))
+                    area = np.s_[foot - 17:foot - 4, left + 2:right - 2]
+                    ink = np.any(frame[area] != bare[area], axis=2)
+                    self.assertEqual(ink.any(), shows)
+                    if reference is None:
+                        reference = ink
+                    np.testing.assert_array_equal(ink, reference)
+
+    def test_midi_only_names_and_narrow_keyboard(self):
+        event = dict(t=3.5, d=0.6, p=70, hand="R", f=2)
+        midi = render_frame([event], 210)
+        sharp = render_frame([dict(event, name="A♯")], 210)
+        flat = render_frame([dict(event, name="B♭")], 210)
+        fall = video.DEFAULT_STYLE.fall_height
+        np.testing.assert_array_equal(midi, sharp)
+        self.assertFalse(np.array_equal(midi[:fall], flat[:fall]))
+        self.assertFalse(np.array_equal(midi[fall:], flat[fall:]))
+        narrow = render_frame([event], 210, style=video.Style(width=200))
+        self.assertEqual(narrow.shape, (600, 200, 3))
+
+    def test_digits_fit_shorter_keys(self):
+        style = video.Style(keyboard_height=130, black_height=72)
+        for pitch in (60, 61):
+            with self.subTest(pitch=pitch):
+                left, right, black = style.geometry[pitch]
+                height = style.black_height if black else style.keyboard_height
+                bare = video.build_keyboard({pitch: ("R", 2)}, style)
+                with patch.object(video, "paste_glyph"):
+                    background = video.build_keyboard({pitch: ("R", 2)}, style)
+                rows, cols = np.nonzero(np.any(bare != background, axis=2))
+                self.assertGreater(len(rows), 0)
+                self.assertLess(rows.max(), height)
+
+                labeled = video.build_keyboard({pitch: ("R", 2, "C")}, style)
+                name_rows = np.nonzero(np.any(labeled != bare, axis=2))[0]
+                self.assertGreater(name_rows.min(), rows.max())
+                self.assertLess(name_rows.max(), height)
+                self.assertGreaterEqual(cols.min(), left)
+                self.assertLess(cols.max(), right)
+
+    def test_pressed_winner_and_sample_isolation(self):
+        style = video.DEFAULT_STYLE
+        old = dict(t=1.0, d=2.0, p=61, hand="R", f=1, name="D♭")
+        repeat = dict(t=1.5, d=0.5, p=61, hand="L", f=5, name="C♯")
+        white = dict(t=1.0, d=2.0, p=60, hand="R", f=3, name="D" + "♭" * 12)
+        events = [white, old, repeat]
+        for index, winner in ((60, old), (90, repeat), (120, repeat), (121, old),
+                              (180, old), (181, None)):
+            with self.subTest(index=index):
+                keys = render_frame(events, index, pedal_intervals=[(1, 4)])[style.fall_height:]
+                pressed = ({e["p"]: (e["hand"], e["f"], e["name"]) for e in (white, winner)}
+                           if winner else {})
+                expected = video.build_keyboard(pressed)
+                np.testing.assert_array_equal(keys, expected)
+                plain = video.build_keyboard({p: pair[:2] for p, pair in pressed.items()})
+                changed = np.any(keys != plain, axis=2)
+                if winner:
+                    self.assertTrue(changed[70:88].any())
+                    self.assertTrue(changed[132:150].any())
+                changed[70:88] = False
+                changed[132:150] = False
+                self.assertFalse(changed.any())
+
     def test_song_frame_hashes(self):
         song = read_score(Path(__file__).resolve().parents[2] / 'songs/nu_nhi_tinh/nu_nhi_tinh.musicxml')
-        events = song.events()
+        events = song.video_events()
         hashes = {
-            438: '26b71279080f19e09edafe5ce8eb8e2ecd426ec2cf948ebcf1ff54f92db2d856',
-            828: 'e0c915967e601dc7a29b6aadbe91b4a8f433b78d6e66b79abaa3cc03acca01c5',
-            3100: '2287ad7948439a8f23bd45be87d1bc5ab1537ad8432e58aea95dfad983d6de28',
-            5538: '12fb7233d8099aadeee633d89313de7c5e9c69868d92d9399ae4a82d1565fd92',
-            6200: '0e7d1a2b23727af96ef3ecc42a171da477e3f4e458e874dd6c94426f4d1d1f24',
-            6978: 'cd498413db1101c20894b518c3cf3bc32f3994460ffc132975cf577cb0a08c3a',
-            9000: '2249e1502f6ecbe95f748f75845d90bafc9df99f45f00ad1c60b7b510c8caefc',
-            12400: '53dbbc2a02ee1203eacd1c0e50afd3be10f886eb42d44150a857abfc54a8b79d',
+            438: '52684060063c5f499b8baf95d15cf91ad149f79beb09fba06687fa075151987b',
+            828: '8574514f3fb3d4b17ed16974833011196a588bca139df8bfda63c520023a7405',
+            3100: '435a09717ad60a18a20ac0b4a82d3c37de3b0a1f0fb96de64c4fe375b126d16c',
+            5538: '80fb47f2928f4457fdeea3302841d760f9d72790aaab059723f9c03bab8d2e93',
+            6200: 'cb8d49c01602deebde20e4e8957910bb2ce867e6444099cf544b37d4f52e48ca',
+            6978: '5f5c1c35d685984a8abce8bfa70221c03c3d0a79bfbf1a26e744acd0dd5c0269',
+            9000: 'ff8e0d212aa440debaca98bb4433e5b26a43a6b48d73cdbdc936a905834b0765',
+            12400: '7a8dac2d24bb8f9db3685d16fe16f65f2367ec39d85badb895dadc5dca811d41',
         }
         for index, expected in hashes.items():
             with self.subTest(index=index):
@@ -67,7 +192,7 @@ class VideoFrameTests(unittest.TestCase):
         self.assertEqual(counter_times(self.score), self.score.measure_starts)
         changed = [786, 1362, 1554, 2514, 2898, 3474, 3858, 4626, 4818, 7026,
                    7218, 7986, 8562, 8946, 9522, 10482, 10866, 11442, 11826, 12402]
-        events = song.events()
+        events = song.video_events()
         for index in changed:
             with self.subTest(index=index):
                 reference = render_frame(events, index, expected)

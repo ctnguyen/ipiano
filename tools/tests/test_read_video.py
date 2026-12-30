@@ -1,19 +1,83 @@
 import unittest
+import json
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 import numpy as np
 
+from pianokit.generator import video
 from pianokit.generator.video import DEFAULT_STYLE, render_frame, frame_count
 from pianokit.score import read_score
+from pianokit.utilities import media
 from pianokit.utilities.read_video import generic_frames, read_own_frames
 
 
-def read_events(events):
-    return read_own_frames((i, render_frame(events, i))
-                           for i in range(frame_count(events)))
+def read_events(events, layout=video.CURRENT_LAYOUT):
+    return read_own_frames(((i, render_frame(events, i))
+                            for i in range(frame_count(events))), layout)
 
 
 class ReaderTests(unittest.TestCase):
+    def test_same_pitch_short_overlap(self):
+        events = [dict(t=0.9, d=0.897, p=49, hand="R", f=2),
+                  dict(t=1.3, d=0.087, p=49, hand="R", f=4)]
+        self.assert_exposed(events, read_events(events))
+
+    def test_same_pitch_overlap_with_covered_release(self):
+        events = [dict(t=0.9, d=0.421, p=57, hand="R", f=2),
+                  dict(t=1.3, d=0.372, p=57, hand="R", f=4)]
+        old, later = read_events(events)
+        self.assertEqual((old["p"], old["hand"], old["f"]), (57, "R", 2))
+        self.assertLessEqual(old["t"][0], events[0]["t"])
+        self.assertGreaterEqual(old["t"][1], events[0]["t"])
+        self.assertEqual(old["e"], [None, None])
+        self.assertIn("end_hidden", old["flags"])
+        self.assert_exposed(events[1:], [later])
+
+    def test_layout_format_comment(self):
+        for comment, version in (
+                (None, None), ("Notes about pianokit-layout=2", None), ("pianokit-layout=2", 2),
+                ("pianokit-layout=3", ValueError), ("pianokit-layout=", ValueError)):
+            with self.subTest(comment=comment):
+                tags = {} if comment is None else {"comment": comment}
+                probe = Mock(stdout=json.dumps({"format": {"tags": tags}}))
+                with (patch.object(media, "find_program", return_value="ffprobe"),
+                      patch.object(media.subprocess, "run", return_value=probe)):
+                    if version is ValueError:
+                        with self.assertRaisesRegex(ValueError, "Unsupported video layout"):
+                            media.layout_version("video.mp4")
+                    else:
+                        self.assertEqual(media.layout_version("video.mp4"), version)
+
+    def test_neighboring_chord_with_written_names(self):
+        events = [dict(t=3.5, d=0.6, p=60, hand="L", f=2, name="C"),
+                  dict(t=3.5, d=0.4, p=61, hand="R", f=4, name="D♭")]
+        labeled = read_events(events)
+        build_keyboard = video.build_keyboard
+
+        def bare_keyboard(pressed, style=video.DEFAULT_STYLE, layout=None):
+            return build_keyboard({pitch: labels[:2] for pitch, labels in pressed.items()},
+                                  style, layout)
+
+        with (patch.object(video, "build_keyboard", bare_keyboard),
+              patch.object(video, "draw_bar_names")):
+            bare = read_events(events)
+        self.assertEqual(labeled, bare)
+        self.assert_exposed(events, labeled)
+
+    def test_legacy_keyboard_digit_rows(self):
+        events = [dict(t=3.5, d=0.6, p=60, hand="L", f=2),
+                  dict(t=3.5, d=0.4, p=61, hand="R", f=4)]
+        build_keyboard = video.build_keyboard
+
+        def legacy_keyboard(pressed, style=video.DEFAULT_STYLE, layout=None):
+            return build_keyboard({p: labels[:2] for p, labels in pressed.items()}, style, layout)
+
+        with (patch.object(video, "CURRENT_LAYOUT", video.LEGACY_LAYOUT),
+              patch.object(video, "build_keyboard", legacy_keyboard),
+              patch.object(video, "draw_bar_names")):
+            self.assert_exposed(events, read_events(events, video.LEGACY_LAYOUT))
+
     def test_exposed_notes(self):
         events = [
             dict(t=3.5, d=0.08, p=61, hand="R", f=1),
@@ -79,7 +143,7 @@ class ReaderTests(unittest.TestCase):
 
     def test_musicxml_attack_release(self):
         score = read_score(Path(__file__).parent / "data" / "read_video.musicxml")
-        events = score.events()
+        events = score.video_events()
         self.assertEqual(events[0]["t"], 3.4875)
         self.assertEqual(events[0]["d"], 1.575)
         self.assertEqual(events[2]["t"], 3.525)
