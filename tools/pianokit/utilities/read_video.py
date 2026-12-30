@@ -196,7 +196,7 @@ def note_finger(frame, m, cy, hand):
     return order[0], errs[order[1]] - errs[order[0]]
 
 
-def glyph_test(frame, m, cy, hand):
+def glyph_test(frame, m, cy, hand, *, aligned=False):
     """'yes' if a digit glyph is centered at cy, 'no' if the bar is plain there, 'n/a' if unclear."""
     x0, x1, blk = GEO[m]
     gx, gy = _glyph_box((x0 + x1) / 2, cy, STYLE.glyphs[1])
@@ -209,6 +209,16 @@ def glyph_test(frame, m, cy, hand):
     plain = float((((crop - NOTE_COL[(blk, hand)]) ** 2).sum(2))[mask].mean())
     best = min(float((((crop - t) ** 2).sum(2))[mask].mean()) for t in NOTE_TPL[(blk, hand)].values())
     if best < 0.5 * plain and plain - best > 300:
+        if aligned:
+            # A nearby digit can match a shifted template without belonging
+            # to this border. Its own center must fit better.
+            for delta in (-4, -3, -2, -1, 1, 2, 3, 4):
+                row = gy + delta
+                if 0 <= row and row + gh <= HIT_TOP:
+                    shifted = frame[row:row + gh, gx:gx + gw].astype(np.float64)
+                    if any(float((((shifted - t) ** 2).sum(2))[mask].mean()) < best
+                           for t in NOTE_TPL[(blk, hand)].values()):
+                        return 'n/a'
         return 'yes'
     if plain <= best * 1.5 or plain < 300:
         return 'no'
@@ -288,7 +298,7 @@ def extract(frame, fi, layout):
                 if stop - j < 26:
                     return 'n/a'
                 hand, _ = piece_hand(rgb_col, dict(a=j, b=stop - 1), blk)
-                evidence = glyph_test(frame, m, layout.bar_row(j, stop), hand)
+                evidence = glyph_test(frame, m, layout.bar_row(j, stop), hand, aligned=True)
                 return {'yes': 'no', 'no': 'yes', 'n/a': 'n/a'}[evidence]
             hand, _ = piece_hand(rgb_col, dict(a=a, b=j), blk)
             return glyph_test(frame, m, layout.bar_row(a, j + 1), hand)
@@ -429,7 +439,11 @@ def resolve_top_layout(pieces, keyb, tol=0.004):
                if kind in nearby(transitions[m], edge_time(fi, row) - tol,
                                  edge_time(fi, row) + 1 / FPS + tol)}
         votes = collections.Counter(nearby(probes[m], tau - tol, tau + tol))
-        if len(clean) == 1:
+        # A key can switch to an already sounding note whose first press
+        # was obscured. Repeated aligned digits identify the covering top.
+        if votes['top'] >= 2 and votes['top'] > votes['bottom']:
+            decision = 'top'
+        elif len(clean) == 1:
             decision, = clean
         elif len(key) == 1:
             decision, = key
