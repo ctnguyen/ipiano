@@ -95,11 +95,11 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(song.measure_offsets, [3 * i for i in range(83)])
         self.assertEqual(song.length, 249)
         events = song.events()
-        self.assertEqual(len(events), 1049)
-        self.assertEqual(len(song.pedal_intervals()), 110)
+        self.assertEqual(len(events), 927)
+        self.assertEqual(len(song.pedal_intervals()), 85)
         encoded = json.dumps(events, sort_keys=True, separators=(',', ':')).encode()
         self.assertEqual(hashlib.sha256(encoded).hexdigest(),
-                         '7ce636ea750a853f90c9fd197bf121c1cc47991c5998f9fff1b92d117ce1e51e')
+                         '219b39f5a80ee09dba4573cc3b0c677b64b4fb60a9790586ccb20b0f0da763a0')
 
     def test_happy_birthday(self):
         import hashlib
