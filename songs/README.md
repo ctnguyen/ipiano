@@ -2,8 +2,8 @@
 
 This document covers what is **common to all songs**. The project, its installation and the `pk`
 commands are in the [root README](../README.md). What is particular to one song is in that song's
-own README, `<name>/README.md`, and only there. **This file never names a song**, not even as an
-example.
+own README, `<name>/README.md`, and only there. **This file never names a song**, except to link to
+one as the worked example of a process.
 
 **Before working on a song, read this file, then the song's own README.** When the two differ, the
 song's README wins for that song, because it records decisions made on purpose.
@@ -149,7 +149,8 @@ expects each song's marks to be the ones the tool gives.
    - a falling-notes video: `pk read-video VIDEO`
      ([other video styles](../README.md#tools-for-making-a-song) need a calibration);
    - audio or a filmed performance: `pk transcribe AUDIO`, then
-     `pk score-from-notes EVENTS.json --tempo BPM` (or `--audio AUDIO` to track the beat).
+     `pk score-from-notes EVENTS.json --tempo BPM` (or `--audio AUDIO` to track the beat). This gives
+     a draft, not a playable song: follow [From a filmed performance](#from-a-filmed-performance).
 3. **Reconcile:** `pk merge SCORE.musicxml EVENTS.json` (or
    `pk reverse --pdf PDF --video VIDEO -o OUT.musicxml`) aligns notation and video. The video decides
    pitch, hand, finger and timing; the PDF decides rhythm, voices, spelling and layout.
@@ -167,6 +168,28 @@ expects each song's marks to be the ones the tool gives.
 9. **Ask what the song taught:** a better method goes into this file; a tooling gap goes into the
    song's README and, if it is general, into
    [Growing the tooling](../README.md#growing-the-tooling).
+
+## From a filmed performance
+
+For a video of a real player, with no sheet and no falling notes. The aim is an arrangement that is a
+pleasure to practise: a clear tune, a comfortable left hand, and the character of the performance.
+
+**Worked example:** [Aline](aline/README.md#where-the-song-file-comes-from) was made this way. Read it
+before starting: it gives each step in detail, with the measurements, the tools to write and the mistakes.
+
+1. **Collect** the video, its `pk transcribe` events, and a plainer version of the song to check the tune.
+2. **Place the bar lines** on the source, then write down the sections and the harmony.
+3. **Write the score again** from that evidence; do not thin the transcription. The right hand is one
+   clear line, the left hand a few steady figures with the bass on the first beat.
+4. **Let the player listen** to this clean version.
+5. **Add the ornaments** that the sound proves, one at a time and softer than the tune.
+6. **Read the keys in the picture** to settle octaves and chords. Check the map of the keyboard on
+   notes that are certain first.
+7. **Repair what sounds cut off**, mostly where the left hand stops at the end of a phrase.
+8. **Add** dynamics, breathing, fingering and pedal, and let the player listen again.
+
+**This process is young: it comes from one song.** Whenever another song shows a better way, or a step
+that does not hold, update this section in the same change.
 
 ## Editing a song
 
