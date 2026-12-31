@@ -23,7 +23,7 @@ class PositionTests(unittest.TestCase):
         for name, measures, steps, step in (
             ("aline", 83, 1992, Fraction(1, 8)),
             ("nu_nhi_tinh", 66, 2064, Fraction(1, 8)),
-            ("happy_birthday", 18, 244, Fraction(1, 4)),
+            ("happy_birthday", 39, 1716, Fraction(1, 12)),
         ):
             with self.subTest(name=name):
                 score = read_score(ROOT / f"songs/{name}/{name}.musicxml")
@@ -46,6 +46,15 @@ class PositionTests(unittest.TestCase):
             self.assertEqual(position.at(t)[3], int(Fraction(q) / position.step) + 1)
             self.assertEqual(t, first[Fraction(q)])
 
+    def test_counter_crosses_the_jazz_tempo_boundary(self):
+        score = read_score(ROOT / "songs/happy_birthday/happy_birthday.musicxml")
+        position = Position(score, 3.5)
+        boundary = position.time(Fraction(61))
+        self.assertEqual(position.at(boundary - .001)[0], 18)
+        self.assertEqual(position.at(boundary), (19, 1, 24, 733))
+        self.assertEqual(position.at(score.events()[178]["t"]), (19, 13, 24, 745))
+        self.assertAlmostEqual(position.quarter(position.time(Fraction(63))), 63.0)
+
     def test_counter_never_goes_back(self):
         for name in ("aline", "nu_nhi_tinh", "happy_birthday"):
             position = Position(read_score(ROOT / f"songs/{name}/{name}.musicxml"), 3.5)
@@ -66,6 +75,22 @@ class SheetTests(unittest.TestCase):
             path.write_text("<score/>")
             with self.assertRaises(ValueError):
                 read_columns(path)
+
+    def test_columns_straddle_the_pickup_tempo_mark(self):
+        score = read_score(ROOT / "songs/happy_birthday/happy_birthday.musicxml")
+        position = Position(score, 3.5)
+        page = Image.new("RGB", (1200, 900), "white")
+        page.paste("black", (100, 200, 1100, 210))
+        columns = [Column(t, 0, x, 200, 110)
+                   for t, x in [(30.958, 150), (31.000, 250), (31.037, 350)]]
+        with patch("pianokit.generator.guide.export_layout", return_value=([page], columns)):
+            sheet = Sheet("score.musicxml", position, 1920, [], 40, 1 / 60)
+        self.assertEqual(list(sheet.columns), columns)
+        for time, quarter, expected in zip(sheet.times,
+                                           [Fraction(743, 12), Fraction(62), Fraction(745, 12)],
+                                           [34.47468055555556, 34.5, 34.55070987654321]):
+            self.assertAlmostEqual(time, expected)
+            self.assertAlmostEqual(position.quarter(time), float(quarter))
 
     def test_system_bounds(self):
         ink = np.zeros(400, int)

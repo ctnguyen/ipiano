@@ -3,6 +3,7 @@ from io import BytesIO
 from pathlib import Path
 import tempfile
 import unittest
+import xml.etree.ElementTree as ET
 
 from pianokit.cli import main
 from pianokit.score import read_score
@@ -66,7 +67,7 @@ class PedalingTests(unittest.TestCase):
             self.assertEqual(len(score.pedal_intervals()), 2)
 
     def test_songs_use_the_method(self):
-        for name in ("aline", "nu_nhi_tinh", "happy_birthday"):
+        for name in ("aline", "nu_nhi_tinh"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as directory:
                 path = ROOT / f"songs/{name}/{name}.musicxml"
                 out = Path(directory) / "out.musicxml"
@@ -74,6 +75,24 @@ class PedalingTests(unittest.TestCase):
                 old, new = read_score(path), read_score(out)
                 self.assertEqual(new.pedal_marks, old.pedal_marks)
                 self.assertEqual(new.events(), old.events())
+
+    def test_happy_birthday_keeps_generated_pedal_and_jazz_exceptions(self):
+        score = read_score(ROOT / "songs/happy_birthday/happy_birthday.musicxml")
+        self.assertEqual(score.pedal_intervals()[20:],
+                         [(40.19166666666667, 40.61666666666667),
+                          (69.55166666666666, 72.18148148148148)])
+        with self.assertRaisesRegex(ValueError, "constant tempo"):
+            pedal_times(score)
+
+        part = score.tree.getroot().find("part")
+        for measure in part.findall("measure")[18:]:
+            part.remove(measure)
+        prefix = read_score(BytesIO(ET.tostring(score.tree.getroot())))
+        self.assertEqual(prefix.pedal_marks, score.pedal_marks[:40])
+        write_pedal(prefix, pedal_times(prefix))
+        restored = read_score(BytesIO(ET.tostring(prefix.tree.getroot())))
+        self.assertEqual(restored.pedal_marks, score.pedal_marks[:40])
+        self.assertEqual(restored.events(), score.events()[:178])
 
     def test_known_harmonies(self):
         aline = read_score(ROOT / "songs/aline/aline.musicxml")

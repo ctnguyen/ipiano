@@ -177,12 +177,17 @@ class ScoreTests(unittest.TestCase):
 
         path = Path(__file__).resolve().parents[2] / 'songs/happy_birthday/happy_birthday.musicxml'
         song = read_score(path)
-        self.assertEqual(song.measure_offsets,
-                         [0, 1, 4, 7, 10, 13, 16, 19, 22, 25, 27, 31, 35, 39, 43, 47, 51, 55])
-        self.assertEqual(song.length, 61)
+        prefix = [0, 1, 4, 7, 10, 13, 16, 19, 22, 25, 27, 31, 35, 39, 43, 47, 51, 55]
+        self.assertEqual(song.measure_offsets, prefix + [61] +
+                         [63 + 4 * i for i in range(20)])
+        self.assertEqual(song.length, 143)
+        self.assertEqual(song.tempo_changes, ((Fraction(62), Fraction(4, 9)),))
         events = song.events()
-        self.assertEqual(len(events), 178)
-        self.assertEqual(len(song.pedal_intervals()), 20)
-        encoded = json.dumps(events, sort_keys=True, separators=(',', ':')).encode()
-        self.assertEqual(hashlib.sha256(encoded).hexdigest(),
-                         'd5c0ec558797fb1b7093c3c04d8efcde66949c3e527cf069519fb9c1d162d3b5')
+        self.assertEqual(len(events), 445)
+        self.assertEqual(len(song.pedal_intervals()), 22)
+        for subset, digest in (
+            (events[:178], 'd5c0ec558797fb1b7093c3c04d8efcde66949c3e527cf069519fb9c1d162d3b5'),
+            (events, '81ed3a29151df9090d859f6d627e10848f6d8842f6bdedbb89cdc221ae1a07b8'),
+        ):
+            encoded = json.dumps(subset, sort_keys=True, separators=(',', ':')).encode()
+            self.assertEqual(hashlib.sha256(encoded).hexdigest(), digest)
