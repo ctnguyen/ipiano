@@ -106,6 +106,7 @@ def harmonies(score):
 
 def pedal_times(score):
     """Pedal presses as (down, up) in seconds from the start of the music."""
+    score.require_constant_tempo("pk pedal")
     events = score.events(0)
     struck = {}
     for a in score.attacks:
@@ -140,6 +141,7 @@ def pedal_times(score):
 
 def write_pedal(score, presses):
     """Replace every pedal mark of the score, leaving its notes untouched."""
+    score.require_constant_tempo("pk pedal")
     root = score.tree.getroot()
     for measure in root.iter("measure"):
         for direction in measure.findall("direction"):

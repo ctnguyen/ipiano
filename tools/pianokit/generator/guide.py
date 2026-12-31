@@ -34,6 +34,7 @@ class Position:
 
     def __init__(self, score, lead_in):
         self.spq = float(score.spq)
+        self.score = score
         self.offsets = score.measure_offsets
         self.length = score.length
         grid = [a.q for a in score.attacks] + self.offsets + [self.length]
@@ -41,22 +42,29 @@ class Position:
         self.total = int(self.length / self.step)
         first = {}
         for attack in score.attacks:
-            t = attack.event(score.spq, lead_in)["t"]
+            t = score.event(attack, lead_in)["t"]
             first[attack.q] = min(t, first.get(attack.q, t))
         # A note played before an earlier-notated one must not move the clock back.
         self.quarters, self.times = [], []
         for q in sorted(first):
             if not self.times or first[q] > self.times[-1]:
-                self.quarters.append(float(q))
+                self.quarters.append(q if score.tempo_changes else float(q))
                 self.times.append(first[q])
         if not self.times:
             self.quarters, self.times = [0.0], [lead_in]
+        self.nominal_times = ([float(score.seconds(q)) for q in self.quarters]
+                              if score.tempo_changes else None)
         self.start = self.time(0.0)
 
     def time(self, q):
+        if self.score.tempo_changes:
+            return self._map(float(self.score.seconds(q)), self.nominal_times, self.times, 1)
         return self._map(q, self.quarters, self.times, self.spq)
 
     def quarter(self, now):
+        if self.score.tempo_changes:
+            seconds = self._map(now, self.times, self.nominal_times, 1)
+            return float(self.score.quarter_at(seconds))
         return self._map(now, self.times, self.quarters, 1 / self.spq)
 
     @staticmethod
@@ -138,7 +146,9 @@ class Sheet:
                               key=lambda s: (s.page, s.y))
         step = float(position.step)         # the file rounds times to milliseconds
         def time(column):
-            return position.time(round(column.seconds / position.spq / step) * step)
+            quarter = (position.score.quarter_at(column.seconds) if position.score.tempo_changes
+                       else column.seconds / position.spq)
+            return position.time(round(quarter / step) * step)
 
         # The cursor and lane both use the last column at a duplicate time.
         ordered = sorted(columns, key=time)

@@ -35,6 +35,7 @@ def distance(a, event, score):
 
 def align(attacks, events, score):
     """Global sequence alignment, counting optimal paths up to two."""
+    score.require_constant_tempo("pk merge")
     import numpy as np
     n, m = len(attacks), len(events)
     gap = float(score.spq)
@@ -153,6 +154,7 @@ def respell(a, pitch, score):
 
 
 def apply_timing(a, event, score, report):
+    score.require_constant_tempo("pk merge")
     # Evaluate the same floating-point operations used by Attack.event and
     # the renderer, including the duration after an onset adjustment.
     first, last = a.elements[0], a.elements[-1]
@@ -190,6 +192,7 @@ def apply_timing(a, event, score, report):
 
 
 def reconcile(score, events):
+    score.require_constant_tempo("pk merge")
     report, changes = [], []
     pairs, missing, extra = [], [], []
     for hand in ("R", "L"):
@@ -255,6 +258,8 @@ def timing_key(a):
 
 
 def restore_timing(score, old):
+    score.require_constant_tempo("pk merge")
+    old.require_constant_tempo("pk merge")
     old_keys = Counter(map(timing_key,old.attacks))
     new_keys = Counter(map(timing_key,score.attacks))
     lookup = {timing_key(a):a for a in old.attacks}

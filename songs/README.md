@@ -36,14 +36,27 @@ finished only when it has:
 1. **Notes:** exact rhythm, two staves (first staff right hand, second staff left hand), each note
    on the staff of the hand that plays it, with a finger number on every note.
 2. **Measures, key, time signature and tempo.** The Bar and Step counters of the video are computed
-   from them ([how](../README.md#the-guided-panel)); nothing extra has to be written for the counters.
+   from them ([how](../README.md#the-guided-panel)). Write tempo changes as numeric MusicXML
+   metronome marks or `sound tempo` marks. The pulse changes at the direction's cursor.
+   A direction offset moves playback only with `sound="yes"`. An offset inside `sound`
+   overrides the direction offset and is measured from the same cursor. If both marks
+   occur in one direction, their effective positions and numeric tempos must agree.
+   Before the first mark, the default is quarter note = 120.
 3. **Pedal marks** for the whole song: `<pedal type="start"/>` and `<pedal type="stop"/>` at every
    press and release, written by [`pk pedal`](#pedal). Only a song really meant to be played without
    pedal has none, and its README says so.
 4. **System and page breaks**, since the running sheet shows one system at a time and the
-   regenerated sheet must keep the same lines.
+   regenerated sheet must keep the same lines. Increase the MusicXML `system-distance`
+   first if strips are crowded. Leave clear vertical space between the lowest
+   symbol on one system and the highest symbol on the next. The video cuts at a low-ink row
+   between staves and stops searching at a blank band of 36 pixels at 300 dpi. Keep chord labels
+   close to their notes and check each strip. Use page breaks between systems when the engraver
+   packs them too tightly.
 5. **`attack` and `release` attributes** (in divisions) on every note whose performance timing
-   differs from the notation. They move the note in the video and audio, not in the sheet.
+   differs from the notation. Add each offset to its notated endpoint in quarters before
+   converting through the tempo map. A tied duration or an offset that crosses a tempo boundary
+   uses the relevant pulse on each side. These attributes move the note in the video and audio,
+   not in the sheet. The automatic fingering, pedaling and merge utilities require a constant tempo.
 6. **Dynamics**, recommended: the usual marks (*p*, *mf*, *ff*) and hairpins, which show on the sheet and
    set the loudness of the video. For a single note that must differ from its passage, such as a soft
    ornament, use the standard `dynamics` attribute of the note: a percentage of MIDI strength 90, so

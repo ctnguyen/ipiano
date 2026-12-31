@@ -342,6 +342,7 @@ def counter_times(score):
     if splice is None:
         return score.measure_starts
 
+    score.require_constant_tempo("The counter-splice override")
     from fractions import Fraction
 
     start, end = map(Fraction, splice.split())

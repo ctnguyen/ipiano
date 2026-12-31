@@ -207,6 +207,9 @@ You can remove the timestamp from finished files. What a song file must contain 
   newest one has the latest timestamp.
 - `pk events SONG` prints the note list as JSON; `pk preview SONG --frame N …` writes single
   video frames as PNG.
+- The soundtrack and score cursor follow standard MusicXML tempo changes. The
+  [song format](songs/README.md#what-the-musicxml-file-must-contain) defines the timing
+  offsets and the system spacing needed for clean video strips.
 - `--plain` (for `generate` and `preview`) leaves out the sheet, counter and pedal panel above the
   falling notes. The panel needs MuseScore, also with `--video`; a plain video does not.
 - The PDF is MuseScore's rendering of the unchanged song file. MuseScore engraves pedal marks

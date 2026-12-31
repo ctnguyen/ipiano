@@ -54,6 +54,12 @@ class LoudnessTests(unittest.TestCase):
         self.assertEqual(found, sorted(found))
         self.assertGreater(found[3], found[2])
 
+    def test_hairpin_uses_elapsed_time_across_a_tempo_change(self):
+        score = song(mark("p") + wedge("crescendo") + note("C5")
+                     + '<direction><sound tempo="120"/></direction>'
+                     + note("D5") + note("E5") + wedge("stop") + mark("f") + note("F5"))
+        self.assertEqual(strengths(score), [64, 83, 93, 100])
+
     def test_tune_leads(self):
         score = song(mark("mf") + note("E5") + note("C5", chord=True), mark("mf") + note("C2"))
         found = {p: v for (_, p, _), v in read_strengths(score).items()}

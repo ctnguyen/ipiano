@@ -49,7 +49,7 @@ def _curve(score, lead_in):
     levels, wedges = _marks(score)
 
     def seconds(q):
-        return float(q * score.spq) + lead_in
+        return float(score.seconds(q)) + lead_in
 
     points, last = [], None
     for q, new in levels:
@@ -77,7 +77,7 @@ def _level(points, t):
 def read_strengths(score, lead_in=3.5):
     """MIDI strength of each note the score says something about, by key(event)."""
     curve = _curve(score, lead_in)
-    notes = [(attack.event(score.spq, lead_in), attack.elements[0].get("dynamics"))
+    notes = [(score.event(attack, lead_in), attack.elements[0].get("dynamics"))
              for attack in score.attacks]
     right = [event for event, _ in notes if event["hand"] == "R"]
     strengths = {}

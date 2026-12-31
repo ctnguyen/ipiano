@@ -32,6 +32,7 @@ def set_finger(attack, finger):
 
 
 def finger_score(score, replace=False):
+    score.require_constant_tempo("pk finger")
     for hand in ("R", "L"):
         groups = {}
         for attack in score.attacks:

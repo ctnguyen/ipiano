@@ -31,6 +31,49 @@ class ScoreTests(unittest.TestCase):
         ])
         self.assertEqual([len(a.elements) for a in score.attacks], [2, 2, 1, 1, 1])
 
+    def test_tempo_change_maps_adjusted_note_endpoints_and_pedal(self):
+        root = ET.parse(FIXTURE).getroot()
+        measure = root.findall("part/measure")[1]
+        measure.insert(0, ET.fromstring('<direction><sound tempo="120"/></direction>'))
+        score = read_score(BytesIO(ET.tostring(root)))
+        self.assertEqual(score.tempo_changes, ((Fraction(2), Fraction(1, 2)),))
+        self.assertEqual(score.measure_starts, [0.0, 1.6])
+        events = score.events(0)
+        self.assertEqual((events[0]["t"], events[0]["d"]), (-0.0125, 1.6359375))
+        self.assertEqual((events[-1]["t"], events[-1]["d"]), (1.6, 1.0))
+        with self.assertWarnsRegex(UserWarning, "stop while up"):
+            self.assertEqual(score.pedal_intervals(0), [(0.2, 0.8), (0.8, 1.6), (1.85, 2.6)])
+        self.assertEqual(score.seconds(Fraction(9, 4)), Fraction(69, 40))
+        self.assertEqual(score.quarter_at(Fraction(69, 40)), Fraction(9, 4))
+
+    def test_playback_offsets_and_duplicate_tempo_marks(self):
+        metro = ('<direction-type><metronome><beat-unit>quarter</beat-unit>'
+                 '<per-minute>135</per-minute></metronome></direction-type>')
+        first = (f'<direction>{metro}<offset sound="yes">4</offset>'
+                 '<sound tempo="135"><offset>4</offset></sound></direction>')
+        duplicate = ('<direction><offset sound="no">2</offset>'
+                     '<sound tempo="135"><offset>4</offset></sound></direction>')
+
+        def read(first_mark, second_mark=duplicate):
+            parts = ''.join(f'<part id="P{i}"><measure number="1">'
+                            f'<attributes><divisions>4</divisions></attributes>{mark}'
+                            '<note><rest/><duration>16</duration></note></measure></part>'
+                            for i, mark in enumerate((first_mark, second_mark)))
+            return read_score(BytesIO(f'<score-partwise>{parts}</score-partwise>'.encode()))
+
+        self.assertEqual(read(first).tempo_changes, ((Fraction(1), Fraction(4, 9)),))
+        for conflicting in (first.replace('<offset>4', '<offset>3'),
+                            first.replace('tempo="135"', 'tempo="140"'),
+                            first.replace('sound="yes"', 'sound="no"')):
+            with self.assertRaisesRegex(ValueError, "Conflicting metronome and sound"):
+                read(conflicting)
+
+        with self.assertRaisesRegex(ValueError, "Conflicting metronome marks"):
+            read(first.replace(metro, metro + metro.replace("135", "140")))
+
+        sound_only = '<direction><offset sound="no">4</offset><sound tempo="135"/></direction>'
+        self.assertEqual(read(sound_only, '').spq, Fraction(4, 9))
+
     def test_pedal(self):
         score = read_score(FIXTURE)
         with self.assertWarnsRegex(UserWarning, "stop while up"):
